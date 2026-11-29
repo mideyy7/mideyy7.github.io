@@ -688,7 +688,7 @@ x = self.norm(x.permute(0, 2, 3, 1)).permute(0, 3, 1, 2).contiguous()</code></pr
 /* View notifier: pings a Google Apps Script that emails the owner. Once per visitor session.
    Visit the site once with ?me to stop your own visits notifying you (?me=off to undo). */
 (function () {
-  var NOTIFY_URL = ""; // paste the Apps Script /exec URL here
+  var NOTIFY_URL = "https://script.google.com/macros/s/AKfycbxvuv1RUv6lsKmmvsFULz-TvGatJnJDze85yxifnGJFlYtQt01MhwFW6z1JIlWdI1_x/exec";
   try {
     if (!NOTIFY_URL || /^(localhost|127\.|0\.0\.0\.0)/.test(location.hostname)) return;
     var q = new URLSearchParams(location.search);
