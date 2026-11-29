@@ -684,5 +684,25 @@ x = self.norm(x.permute(0, 2, 3, 1)).permute(0, 3, 1, 2).contiguous()</code></pr
     window.addEventListener('hashchange', openFromHash); openFromHash();
   })();
 </script>
+<script>
+/* View notifier: pings a Google Apps Script that emails the owner. Once per visitor session.
+   Visit the site once with ?me to stop your own visits notifying you (?me=off to undo). */
+(function () {
+  var NOTIFY_URL = ""; // paste the Apps Script /exec URL here
+  try {
+    if (!NOTIFY_URL || /^(localhost|127\.|0\.0\.0\.0)/.test(location.hostname)) return;
+    var q = new URLSearchParams(location.search);
+    if (q.has("me")) { q.get("me") === "off" ? localStorage.removeItem("isOwner") : localStorage.setItem("isOwner", "1"); return; }
+    if (localStorage.getItem("isOwner") || sessionStorage.getItem("viewPinged")) return;
+    sessionStorage.setItem("viewPinged", "1");
+    var d = new URLSearchParams({
+      page: location.pathname + location.hash, ref: document.referrer,
+      tz: Intl.DateTimeFormat().resolvedOptions().timeZone || "", lang: navigator.language || "",
+      screen: screen.width + "x" + screen.height, ua: navigator.userAgent
+    });
+    new Image().src = NOTIFY_URL + "?" + d.toString();
+  } catch (e) {}
+})();
+</script>
 </body>
 </html>
