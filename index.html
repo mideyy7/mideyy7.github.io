@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ayomide Ojediran</title>
+<meta name="author" content="Ayomide Ojediran">
+<meta name="description" content="Ayomide Ojediran: Android, on-device ML and C++ systems projects, with deep dives into how each one works and how it was measured.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&family=Open+Sans:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  /* Change --accent to recolour the whole site. */
+  :root {
+    --accent: #2F5DA8;
+    --heading: #343A40;
+    --text: #6C757D;
+    --sub: #868E96;
+    --rule: #E9ECEF;
+    --panel: #F8F9FA;
+    --nav-w: 17rem;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  body { margin: 0; font: 400 16px/1.5 "Open Sans", system-ui, sans-serif; color: var(--text); background: #fff; }
+  h1, h2, h3, h4, .subheading { font-family: "Jost", "Futura", sans-serif; text-transform: uppercase; color: var(--heading); margin: 0; }
+  a { color: var(--accent); }
+  a:focus-visible, summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+  /* Sidebar */
+  #sideNav {
+    position: fixed; top: 0; left: 0; bottom: 0; width: var(--nav-w);
+    background: var(--accent); display: flex; flex-direction: column; justify-content: center; align-items: center;
+    padding: 2rem 1rem; z-index: 10;
+  }
+  .avatar {
+    width: 10rem; height: 10rem; border-radius: 50%; border: .3rem solid #fff; overflow: hidden;
+    background: #fff center 40%/125% no-repeat; color: #fff;
+    box-shadow: 0 .4rem 1.2rem rgba(0,0,0,.25);
+    display: flex; align-items: center; justify-content: center;
+    font: 600 3rem "Jost", sans-serif; text-decoration: none; margin-bottom: 1.75rem;
+  }
+  #sideNav ul { list-style: none; margin: 0; padding: 0; text-align: center; }
+  #sideNav li a {
+    display: block; padding: .4rem 0; color: rgba(255,255,255,.55); text-decoration: none;
+    font: 600 1rem "Open Sans", sans-serif; text-transform: uppercase;
+  }
+  #sideNav li a:hover, #sideNav li a.active { color: #fff; }
+  .menu-btn { display: none; }
+
+  /* Sections */
+  main { margin-left: var(--nav-w); }
+  section.resume-section {
+    min-height: 100vh; padding: 5rem 3rem; border-bottom: 1px solid var(--rule);
+    display: flex; flex-direction: column; justify-content: center; max-width: 72rem;
+  }
+  section.resume-section.auto { min-height: 0; }
+  h1 { font-size: 6rem; line-height: 5.5rem; font-weight: 700; }
+  h1 .text-accent { color: var(--accent); }
+  .contact { font: 500 1.35rem "Jost", sans-serif; text-transform: uppercase; color: var(--sub); margin: .75rem 0 2.5rem; }
+  .contact a { color: var(--accent); text-decoration: none; }
+  .lead { font-size: 1rem; max-width: 46rem; margin: 0 0 1rem; }
+  .social { display: flex; gap: 1rem; margin-top: 2rem; }
+  .social a {
+    width: 3.5rem; height: 3.5rem; border-radius: 50%; background: #495057; color: #fff;
+    display: flex; align-items: center; justify-content: center; text-decoration: none;
+    font: 700 1.05rem "Jost", sans-serif;
+  }
+  .social a:hover { background: var(--accent); }
+  .social svg { width: 1.5rem; height: 1.5rem; fill: #fff; }
+
+  h2 { font-size: 3.5rem; font-weight: 700; margin-bottom: 3rem; }
+  .resume-item { display: flex; gap: 2rem; justify-content: space-between; margin-bottom: 3rem; }
+  .resume-content { max-width: 46rem; flex: 1; }
+  .resume-date { color: var(--accent); white-space: nowrap; font-weight: 600; }
+  h3 { font-size: 1.75rem; font-weight: 700; line-height: 1.2; }
+  .subheading { font-size: 1.35rem; font-weight: 500; color: var(--sub); margin: .2rem 0 1rem; }
+  .resume-content ul { margin: 0; padding-left: 1.1rem; }
+  .resume-content li { margin-bottom: .35rem; }
+  .links { margin-top: .75rem; font-weight: 600; }
+  .links a { margin-right: 1.25rem; }
+
+  /* Project deep dives */
+  details.deep { margin-top: 1.25rem; border-top: 1px solid var(--rule); }
+  details.deep > summary {
+    cursor: pointer; list-style: none; padding: .9rem 0; color: var(--accent);
+    font: 600 1.05rem "Jost", sans-serif; text-transform: uppercase;
+  }
+  details.deep > summary::-webkit-details-marker { display: none; }
+  details.deep > summary::before { content: "+"; display: inline-block; width: 1.25rem; }
+  details.deep[open] > summary::before { content: "\2212"; }
+  .dive { padding: .25rem 0 1rem; color: #495057; }
+  .dive h4 { font-size: 1.05rem; font-weight: 600; color: var(--heading); margin: 1.75rem 0 .5rem; }
+  .dive p { margin: 0 0 1rem; }
+  .why-google { background: var(--panel); border-left: 4px solid var(--accent); padding: .85rem 1.1rem; margin: .5rem 0 1rem; }
+  figure { margin: 1rem 0 1.25rem; }
+  figure img, figure svg { display: block; max-width: 100%; height: auto; border: 1px solid var(--rule); border-radius: 4px; background: #fff; }
+  figcaption { font-size: .85rem; color: var(--sub); margin-top: .45rem; }
+  table { border-collapse: collapse; width: 100%; font-size: .92rem; margin: .5rem 0 .4rem; font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; padding: .45rem .6rem .45rem 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  th { color: var(--heading); font-weight: 600; }
+  td.n, th.n { text-align: right; }
+  .tablewrap { overflow-x: auto; }
+  code { font: .88em ui-monospace, "SF Mono", Menlo, Consolas, monospace; background: var(--panel); padding: .1rem .3rem; border-radius: 3px; }
+  pre { background: var(--panel); padding: .9rem 1rem; border-radius: 4px; overflow-x: auto; font-size: .85rem; line-height: 1.5; }
+  pre code { background: none; padding: 0; }
+  .small { font-size: .85rem; color: var(--sub); }
+
+  .skills-head { font: 600 1.1rem "Jost", sans-serif; text-transform: uppercase; color: var(--heading); margin: 0 0 .75rem; }
+  .chips { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0 0 2rem; padding: 0; list-style: none; }
+  .chips li { background: var(--panel); border: 1px solid var(--rule); border-radius: 2rem; padding: .3rem .85rem; font-size: .92rem; color: #495057; }
+  dl.facts { display: grid; grid-template-columns: 6rem 1fr; gap: .6rem 1rem; margin: 0; }
+  dl.facts dt { font-weight: 600; color: var(--heading); }
+  dl.facts dd { margin: 0; }
+  dl.facts .chips { margin: 0; padding: 0; }
+  dl.facts .chips li, dl.facts ul.grades li { margin: 0; }
+  ul.grades, ul.plain { list-style: none; margin: 0; padding: 0; }
+  ul.grades { display: flex; flex-wrap: wrap; gap: .4rem 1.5rem; }
+  ul.grades strong { color: var(--accent); margin-left: .25rem; }
+  ul.plain li { margin-bottom: .2rem; }
+  @media (max-width: 575px) { dl.facts { grid-template-columns: 1fr; gap: .15rem; } dl.facts dd { margin-bottom: .6rem; } }
+  ul.awards { list-style: none; padding: 0; margin: 0; }
+  ul.awards li { margin-bottom: .75rem; padding-left: 1.75rem; position: relative; }
+  ul.awards li::before { content: ""; position: absolute; left: 0; top: .5rem; width: .7rem; height: .7rem; border-radius: 50%; background: var(--accent); }
+
+  @media (max-width: 991px) {
+    #sideNav { position: sticky; top: 0; bottom: auto; width: 100%; height: auto; flex-direction: row; justify-content: space-between; padding: .6rem 1rem; }
+    .avatar { width: 2.6rem; height: 2.6rem; border-width: .15rem; font-size: 1rem; margin: 0; }
+    .menu-btn { display: block; background: none; border: 1px solid rgba(255,255,255,.5); color: #fff; border-radius: 4px; padding: .3rem .7rem; font: 600 .9rem "Open Sans", sans-serif; }
+    #sideNav ul { display: none; position: absolute; top: 100%; left: 0; right: 0; background: var(--accent); padding: .5rem 0 1rem; }
+    #sideNav.open ul { display: block; }
+    main { margin-left: 0; }
+    section.resume-section { padding: 3rem 1.25rem; min-height: 0; }
+    .resume-item { flex-direction: column; gap: .25rem; }
+    h1 { font-size: clamp(2.6rem, 11vw, 4rem); line-height: 1.05; }
+    h2 { font-size: clamp(2.2rem, 8vw, 3rem); }
+    .resume-date { order: -1; }
+  }
+</style>
+</head>
+<body>
+
+<nav id="sideNav" aria-label="Sections">
+  <a class="avatar" href="#about" aria-label="Back to top" style="background-image:url(assets/photo.png)"></a>
+  <button class="menu-btn" aria-expanded="false" aria-controls="navlist">Menu</button>
+  <ul id="navlist">
+    <li><a href="#about">About</a></li>
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#education">Education</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#achievements">Achievements</a></li>
+  </ul>
+</nav>
+
+<main>
+
+<!-- ABOUT -->
+<section class="resume-section" id="about">
+  <h1>Ayomide <span class="text-accent">Ojediran</span></h1>
+  <div class="contact">London, UK · <a href="mailto:oj.ayomide1@gmail.com">oj.ayomide1@gmail.com</a></div>
+  <p class="lead">I'm a second-year Computer Science student at the University of Manchester.</p>
+  <div class="social">
+    <a href="https://linkedin.com/in/mideyy7" aria-label="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9h4v12H3zM9 9h3.8v1.7h.1c.5-1 1.8-2 3.8-2 4 0 4.8 2.6 4.8 6V21h-4v-5.5c0-1.3 0-3-1.8-3s-2.1 1.4-2.1 2.9V21H9z"/></svg></a>
+    <a href="https://github.com/mideyy7" aria-label="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.6 22.4c.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A11.5 11.5 0 0 0 12 .5z"/></svg></a>
+    <a href="mailto:oj.ayomide1@gmail.com" aria-label="Email"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h20v14H2zm2 2v.3l8 5.2 8-5.2V7zm16 2.7-8 5.2-8-5.2V17h16z"/></svg></a>
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section class="resume-section auto" id="experience">
+  <h2>Experience</h2>
+
+  <div class="resume-item">
+    <div class="resume-content">
+      <h3>Compare the Market</h3>
+      <div class="subheading">Software Engineer Intern</div>
+      <ul>
+        <li>Turned a copy-pasted contract-testing job into a versioned GitLab CI component that fails pipelines when an API drifts from its OpenAPI contract (Python, Schemathesis). Three production repositories adopted it.</li>
+        <li>Replaced six hand-wired customer API routes with two dynamic routes behind a typed resource factory, so adding a new product is one declaration.</li>
+        <li>Built a rule-based gatekeeper for the AI merge-request reviewer that cut its token use by 83.8% across 16 production merge requests, without wrongly skipping a review. Prize at the internal Optimising AI Workflows hackathon.</li>
+        <li>Built a pipeline-failure plugin backed by a 121-test Python engine that retries or escalates within fixed limits. Overall Winner at the internal AI Engineering hackathon.</li>
+      </ul>
+    </div>
+    <div class="resume-date">Jul – Sep 2026</div>
+  </div>
+
+  <div class="resume-item">
+    <div class="resume-content">
+      <h3>University of Manchester</h3>
+      <div class="subheading">Student Research Intern</div>
+      <ul>
+        <li>Benchmarking MultiNex, a CVPR 2026 model that brightens low-light photos, for deployment on laptops and Arm devices, with Dr Tingting Mu.</li>
+        <li>Traced 80% of its PyTorch runtime on Apple Silicon to a memory layout that forced convolutions onto a slow fallback path.</li>
+        <li>Found a numerically equivalent fix: up to 11× faster in PyTorch and 1.7× faster in ONNX Runtime. <a href="#research">Deep dive below</a>.</li>
+      </ul>
+    </div>
+    <div class="resume-date">Oct 2026 – Present</div>
+  </div>
+
+  <div class="resume-item">
+    <div class="resume-content">
+      <h3>Google Developer Group on Campus, Manchester</h3>
+      <div class="subheading">Technical Expert</div>
+      <ul>
+        <li>Lead workshops for 30+ students on Google technologies: Android, Google Cloud, Firebase and Gemini.</li>
+      </ul>
+    </div>
+    <div class="resume-date">Sep 2026 – Present</div>
+  </div>
+</section>
+
+<!-- EDUCATION -->
+<section class="resume-section auto" id="education">
+  <h2>Education</h2>
+  <div class="resume-item">
+    <div class="resume-content">
+      <h3>University of Manchester</h3>
+      <div class="subheading">BSc (Hons) Computer Science</div>
+      <dl class="facts">
+        <dt>Year 1</dt><dd><strong>81.6%</strong> (expected First Class)</dd>
+        <dt>Modules</dt><dd><ul class="chips"><li>Distributed Systems</li><li>Operating Systems</li><li>Algorithms and Data Structures</li><li>Software Engineering</li><li>Computer Architecture</li><li>Microcontrollers</li></ul></dd>
+      </dl>
+    </div>
+    <div class="resume-date">Sep 2025 – Jun 2028</div>
+  </div>
+  <div class="resume-item">
+    <div class="resume-content">
+      <h3>New City College, Havering Sixth Form</h3>
+      <div class="subheading">A Levels</div>
+      <dl class="facts">
+        <dt>Grades</dt><dd><ul class="grades"><li>Computer Science <strong>A*</strong></li><li>Mathematics <strong>A*</strong></li><li>Further Mathematics <strong>A</strong></li></ul></dd>
+        <dt>Awards</dt><dd><ul class="plain"><li>Computing and IT Student of the Year</li><li>Highest Performing Mathematics Student (1st of 150+)</li></ul></dd>
+      </dl>
+    </div>
+    <div class="resume-date">Sep 2023 – Jun 2025</div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section class="resume-section auto" id="projects">
+  <h2>Projects</h2>
+
+  <!-- RETRIEVE -->
+  <div class="resume-item" id="retrieve">
+    <div class="resume-content">
+      <h3>Retrieve</h3>
+      <div class="subheading">On-device lecture search for Android</div>
+      <ul>
+        <li>An Android app (Kotlin, Jetpack Compose) that makes lecture slides, PDFs and recording captions searchable on the phone, with nothing leaving the device. In closed testing on Google Play.</li>
+        <li>C++ search engine (inverted index, BM25) called from Kotlin through JNI, with its own query language and a planner that runs queries 21× faster than naive execution.</li>
+        <li>Distilled a PyTorch embedding model to under half the size and quantised it to int8 (42 MB to 11.2 MB), making search by meaning 3× faster on the device.</li>
+        <li>Ask: answers questions with Gemma 3 1B running on the phone, citing the exact slide or recording moment.</li>
+      </ul>
+      <p class="links"><a href="https://retrieve-cs9.pages.dev/">Website</a><a href="https://github.com/mideyy7/retrieve">GitHub</a></p>
+
+      <details class="deep">
+        <summary>Deep dive</summary>
+        <div class="dive">
+          <p class="why-google"><strong>Relevant to:</strong> Android apps and platform, on-device AI (LiteRT, Gemini Nano), search.</p>
+
+          <figure>
+            <img src="assets/retrieve-search.jpg" alt="Retrieve's search screen: the query 'raft log matching' returns COMP26120 week 6 slide 14 and the 32:10 moment in the lecture recording." width="1568" height="764">
+            <figcaption>Searching "raft log matching" finds the slide and the exact minute in the recording. From the Retrieve website.</figcaption>
+          </figure>
+
+          <h4>The problem</h4>
+          <p>Revising means finding where something was taught: one slide in fourteen PDFs, or one minute in a two-hour recording. Many slide decks are just images, so Ctrl+F finds nothing, and phone search can't look inside any of it. I wanted to type what I remembered and land on the right slide or minute, without uploading my course material anywhere.</p>
+
+          <h4>How it works</h4>
+          <figure>
+            <svg viewBox="0 0 760 300" role="img" aria-labelledby="rt-d">
+              <title id="rt-d">Import turns PDFs and captions into chunks stored in Room. A query goes to the C++ engine for BM25 results and to the embedding model for meaning results; the two lists are fused and shown as a slide or a timestamp, or passed to Gemma for an answer.</title>
+              <defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#6C757D"/></marker></defs>
+              <style>.b{fill:#fff;stroke:#CED4DA;stroke-width:1.5}.k{stroke:#2F5DA8;stroke-width:2}.t{font:13px "Open Sans",sans-serif;fill:#343A40}.m{font:11.5px "Open Sans",sans-serif;fill:#868E96}.l{stroke:#6C757D;stroke-width:1.5;fill:none}</style>
+              <text class="m" x="16" y="22">IMPORT (background, WorkManager)</text>
+              <rect class="b" x="16" y="34" width="150" height="46" rx="5"/><text class="t" x="91" y="62" text-anchor="middle">PDFs and slides</text>
+              <rect class="b" x="16" y="94" width="150" height="46" rx="5"/><text class="t" x="91" y="122" text-anchor="middle">Caption files (.vtt)</text>
+              <rect class="b" x="206" y="34" width="170" height="46" rx="5"/><text class="t" x="291" y="55" text-anchor="middle">Text per page</text><text class="m" x="291" y="71" text-anchor="middle">ML Kit OCR if it's an image</text>
+              <rect class="b" x="206" y="94" width="170" height="46" rx="5"/><text class="t" x="291" y="122" text-anchor="middle">~30 s timed chunks</text>
+              <rect class="b k" x="416" y="62" width="150" height="50" rx="5"/><text class="t" x="491" y="84" text-anchor="middle">Chunks in Room</text><text class="m" x="491" y="100" text-anchor="middle">module, week, page, time</text>
+              <path class="l" d="M166 57H204" marker-end="url(#a1)"/><path class="l" d="M166 117H204" marker-end="url(#a1)"/>
+              <path class="l" d="M376 57L414 80" marker-end="url(#a1)"/><path class="l" d="M376 117L414 96" marker-end="url(#a1)"/>
+              <text class="m" x="16" y="182">SEARCH</text>
+              <rect class="b" x="16" y="194" width="110" height="46" rx="5"/><text class="t" x="71" y="222" text-anchor="middle">Query</text>
+              <rect class="b k" x="166" y="168" width="210" height="46" rx="5"/><text class="t" x="271" y="189" text-anchor="middle">C++ via JNI: parse, plan,</text><text class="t" x="271" y="205" text-anchor="middle">BM25 over inverted index</text>
+              <rect class="b k" x="166" y="226" width="210" height="46" rx="5"/><text class="t" x="271" y="247" text-anchor="middle">Int8 embedding model</text><text class="m" x="271" y="263" text-anchor="middle">LiteRT, cosine similarity</text>
+              <path class="l" d="M126 210L164 194" marker-end="url(#a1)"/><path class="l" d="M126 224L164 246" marker-end="url(#a1)"/>
+              <path class="l" d="M491 112V150H300V166" marker-end="url(#a1)"/>
+              <rect class="b" x="416" y="196" width="140" height="46" rx="5"/><text class="t" x="486" y="217" text-anchor="middle">Fuse both lists</text><text class="m" x="486" y="233" text-anchor="middle">reciprocal rank fusion</text>
+              <path class="l" d="M376 194L414 210" marker-end="url(#a1)"/><path class="l" d="M376 248L414 228" marker-end="url(#a1)"/>
+              <rect class="b" x="596" y="168" width="150" height="46" rx="5"/><text class="t" x="671" y="189" text-anchor="middle">Slide page or</text><text class="t" x="671" y="205" text-anchor="middle">recording timestamp</text>
+              <rect class="b" x="596" y="226" width="150" height="46" rx="5"/><text class="t" x="671" y="247" text-anchor="middle">Ask: Gemma 3 1B</text><text class="m" x="671" y="263" text-anchor="middle">answer with citations</text>
+              <path class="l" d="M556 212L594 194" marker-end="url(#a1)"/><path class="l" d="M556 226L594 246" marker-end="url(#a1)"/>
+            </svg>
+            <figcaption>Heavy work happens once, at import. Each search only touches the prepared index and embeddings.</figcaption>
+          </figure>
+          <p>The query language lets you narrow a search the way you remember it, for example <code>module:COMP26120 week:4..6 "amortised" NOT tutorial</code>. A lexer and recursive-descent parser turn it into a syntax tree, and the planner applies filters first and orders terms by how rare they are. On 210 benchmark queries the median takes 8.9 µs planned against 171 µs naive, and both give bit-identical results on 1,000 random queries.</p>
+
+          <h4>Making search by meaning fit on a phone</h4>
+          <p>Keyword search misses a slide that uses different words from your question, so I added an embedding model. The off-the-shelf one took 270 ms per query on my test tablet. I distilled a smaller student in PyTorch that keeps three of the teacher's six layers and a pruned vocabulary, then quantised it to int8.</p>
+          <div class="tablewrap"><table>
+            <thead><tr><th>Model</th><th class="n">Parameters</th><th class="n">Size</th><th class="n">On the tablet</th></tr></thead>
+            <tbody>
+              <tr><td>Teacher (all-MiniLM-L6-v2)</td><td class="n">22.6M</td><td class="n">90.1 MB</td><td class="n">269.9 ms</td></tr>
+              <tr><td>Student, int8 (shipped)</td><td class="n">10.4M</td><td class="n">11.2 MB</td><td class="n">88.6 ms</td></tr>
+            </tbody>
+          </table></div>
+          <p class="small">Median CPU latency on a Galaxy Tab A7 (Snapdragon 662, 3 GB). The GPU delegate failed to compile both models on this device, so every on-device number is CPU.</p>
+
+          <h4>Checking it didn't get worse</h4>
+          <p>I wrote 121 held-out test questions, 101 answered by a slide and 20 by a moment in a recording, and scored every method with one harness. Combining keyword and meaning search gave the best recall, and quantising to int8 cost nothing measurable.</p>
+          <div class="tablewrap"><table>
+            <thead><tr><th>Method</th><th class="n">Right answer in top 5</th></tr></thead>
+            <tbody>
+              <tr><td>Keyword search only (BM25)</td><td class="n">83.5%</td></tr>
+              <tr><td>Meaning search only (student, int8)</td><td class="n">82.6%</td></tr>
+              <tr><td>Both combined (shipped)</td><td class="n">86.8%</td></tr>
+            </tbody>
+          </table></div>
+          <p class="small">With 121 questions the differences aren't statistically significant; the 95% intervals overlap. That's stated in the repository too.</p>
+
+          <h4>What didn't work</h4>
+          <p>My first Ask design gave Gemma four passages and let it write freely. Only 11 of 30 answers were faithful to the slides, and most failures were the 1B model misreading a passage it had been given. The second design shows the key sentences word for word first and limits Gemma to two sentences from two passages: 16 of 30. In both runs, no citation pointed outside the given passages and every off-topic question was refused. Answers still take about 20 seconds to start on a 3 GB tablet, which is why final measurements are moving to a newer phone.</p>
+        </div>
+      </details>
+    </div>
+    <div class="resume-date">2026</div>
+  </div>
+
+  <!-- DEVCORE -->
+  <div class="resume-item" id="devcore">
+    <div class="resume-content">
+      <h3>DevCore</h3>
+      <div class="subheading">Best Workflow Innovation, Google Developer Group AI Hackathon</div>
+      <ul>
+        <li>Led a team of four building an agentic system that turns a plain-English task into a reviewed GitHub pull request, with a plan-first approval gate and separate generator and reviewer agents.</li>
+        <li>Later built its native Android client in Kotlin and Jetpack Compose, with the same features as the web dashboard, including a live view of the agents working.</li>
+      </ul>
+      <p class="links"><a href="https://github.com/mideyy7/GDG-Hackathon">GitHub</a></p>
+
+      <details class="deep">
+        <summary>Deep dive: the Android client</summary>
+        <div class="dive">
+          <p class="why-google"><strong>Relevant to:</strong> Android apps, Jetpack libraries, developer tools.</p>
+          <h4>What it does</h4>
+          <p>DevCore takes a task like "add rate limiting to the login endpoint", writes a plan, waits for you to approve it, then has one agent write the code and another review it before opening a pull request. The Android app does everything the web dashboard does: GitHub sign-in, submitting tasks, approving plans, run history, and a live terminal showing the agents' progress. It talks to the same backend, which I didn't change.</p>
+          <h4>How it's built</h4>
+          <ul>
+            <li>Jetpack Compose screens, each with one ViewModel exposing a single <code>StateFlow</code> of UI state.</li>
+            <li>Retrofit, OkHttp and kotlinx.serialization for the API. The live agent terminal uses OkHttp's server-sent events support, because Android has no browser <code>EventSource</code>.</li>
+            <li>Hand-written dependency injection. The app is small enough that Hilt would add ceremony without real benefit.</li>
+          </ul>
+          <h4>A problem the web app didn't have</h4>
+          <p>The web dashboard signs in with GitHub by redirecting the page and getting a callback URL back. A native app has no callback it can always catch without setting up verified App Links for whatever domain each deployment uses. Since the app creates its session ID before sign-in starts, I open GitHub's sign-in page in a Chrome Custom Tab and re-check the session whenever the app comes back to the foreground. It works with no backend changes and no deep links.</p>
+          <h4>Testing</h4>
+          <p>Every ViewModel has tests against a fake repository, the networking layer is tested against MockWebServer with the real serialisation, and the Compose components have UI tests that run on the JVM with Robolectric, so no emulator is needed.</p>
+        </div>
+      </details>
+    </div>
+    <div class="resume-date">2026</div>
+  </div>
+
+  <!-- MEETSPOT -->
+  <div class="resume-item" id="meetspot">
+    <div class="resume-content">
+      <h3>MeetSpot</h3>
+      <div class="subheading">Google Student AI Hackathon</div>
+      <ul>
+        <li>Selected as 1 of 52 participants from 900+ applicants, at Google's London office.</li>
+        <li>Finds fair places for friends to meet using live Google Maps Platform data: Places, Routes and Weather.</li>
+        <li>I built its native Android app in Kotlin and Jetpack Compose, with Firebase group rooms and Google sign-in.</li>
+      </ul>
+      <p class="links"><a href="https://meetspot--meetspot-production.us-east4.hosted.app/">Live web app</a><a href="https://github.com/mideyy7/MeetSpot">GitHub</a></p>
+
+      <details class="deep">
+        <summary>Deep dive: the Android app</summary>
+        <div class="dive">
+          <p class="why-google"><strong>Relevant to:</strong> Android, Google Maps Platform, Firebase.</p>
+          <h4>What it does</h4>
+          <p>Two people enter where they're starting from. MeetSpot searches real places, works out both journeys, drops anywhere too far for either person, and ranks what's left by how fair it is. Groups can share a room that updates live for everyone, and Gemini suggests a pick for the group.</p>
+          <h4>How it's built</h4>
+          <ul>
+            <li>Jetpack Compose screens for search, groups, rooms and profile, each with a ViewModel and a single <code>StateFlow</code>.</li>
+            <li>The official Firebase Android SDKs for auth and Firestore, with Google sign-in through Credential Manager, the current replacement for the deprecated sign-in client.</li>
+            <li>Firestore documents are read and written as plain maps with explicit mappers, so the Android app and the web app share one document shape without changing the database rules.</li>
+          </ul>
+          <h4>Keeping location data on the phone</h4>
+          <p>Users can import their Google Timeline history to improve suggestions. I ported the processing to Kotlin so the raw file is parsed entirely on the device and only a small summary (visit counts and top places) is saved. The raw location history is never uploaded.</p>
+        </div>
+      </details>
+    </div>
+    <div class="resume-date">2026</div>
+  </div>
+
+  <!-- DID YOU KNOW -->
+  <div class="resume-item" id="didyouknow">
+    <div class="resume-content">
+      <h3>Did You Know?</h3>
+      <div class="subheading">Freelance Android app for a client</div>
+      <ul>
+        <li>A paid project: a native Kotlin and Jetpack Compose facts app I'm building for a client, to be published on Google Play.</li>
+        <li>Facts grouped into categories such as science, history, space and animals, with search, favourites, accounts and an offline mode.</li>
+      </ul>
+    </div>
+    <div class="resume-date">In progress</div>
+  </div>
+  <!-- RESEARCH -->
+  <div class="resume-item" id="research">
+    <div class="resume-content">
+      <h3>Making a vision model fast on Arm</h3>
+      <div class="subheading">Research internship, University of Manchester</div>
+      <ul>
+        <li>Benchmarking MultiNex, a 44.6K-parameter CVPR 2026 model that brightens low-light photos, across PyTorch and ONNX Runtime on x86 and Arm.</li>
+        <li>Traced 80% of its PyTorch runtime on Apple Silicon to a memory layout forcing a slow convolution path, and fixed it with identical output.</li>
+      </ul>
+
+      <details class="deep">
+        <summary>Deep dive</summary>
+        <div class="dive">
+          <p class="why-google"><strong>Relevant to:</strong> ML compilers and performance (XLA, operator fusion, memory layout), on-device AI.</p>
+
+          <h4>Tiny doesn't mean cheap</h4>
+          <p>MultiNex has only 44,620 parameters, but every layer works on the full-resolution image with 39 channels and never shrinks it. That's about 9 billion multiply-adds for one 400×600 photo, and a single 1080p feature map is 323 MB. On a 7 GB cloud machine it ran out of memory at 1080p. The parameter count says almost nothing about what it costs on a device.</p>
+
+          <h4>A hypothesis that was only half right</h4>
+          <p>In ONNX Runtime the model was about twice as slow as PyTorch. Profiling showed layout transposes around every LayerNorm, so I rewrote LayerNorm to work on channels directly, with outputs matching to 2e-7. It cut ONNX Runtime from 2.94 s to 2.28 s, but it was still slower than PyTorch. The guess explained part of the gap, not all of it.</p>
+
+          <h4>The real cause turned up on a different machine</h4>
+          <p>On my Arm laptop the original model took 15.4 seconds per image in PyTorch, over ten times worse than the cloud machine. <code>torch.profiler</code> showed 80% of the time in <code>aten::_slow_conv2d_forward</code>, called 1,431 times for only 56 convolutions. LayerNorm was leaving its output in a channels-last layout, and with no oneDNN on macOS the next depthwise convolution fell back to a slow per-group path. A microbenchmark confirmed it: 8.4 ms in the normal layout against 355.6 ms in channels-last.</p>
+          <figure>
+            <svg viewBox="0 0 760 170" role="img" aria-labelledby="mx-d">
+              <title id="mx-d">The same numbers stored channel by channel take the fast convolution path; stored pixel by pixel they take the slow fallback.</title>
+              <style>.t2{font:13px "Open Sans",sans-serif;fill:#343A40}.m2{font:12px "Open Sans",sans-serif;fill:#868E96}</style>
+              <text class="m2" x="16" y="22">Channel by channel (normal layout)</text>
+              <g fill="#2F5DA8"><rect x="16" y="32" width="26" height="22"/><rect x="44" y="32" width="26" height="22"/><rect x="72" y="32" width="26" height="22"/><rect x="100" y="32" width="26" height="22"/></g>
+              <g fill="#7B9AD0"><rect x="132" y="32" width="26" height="22"/><rect x="160" y="32" width="26" height="22"/><rect x="188" y="32" width="26" height="22"/><rect x="216" y="32" width="26" height="22"/></g>
+              <g fill="#BFD0EC"><rect x="248" y="32" width="26" height="22"/><rect x="276" y="32" width="26" height="22"/><rect x="304" y="32" width="26" height="22"/><rect x="332" y="32" width="26" height="22"/></g>
+              <text class="m2" x="16" y="88">Pixel by pixel (channels-last, what LayerNorm left behind)</text>
+              <g><rect x="16" y="98" width="26" height="22" fill="#2F5DA8"/><rect x="44" y="98" width="26" height="22" fill="#7B9AD0"/><rect x="72" y="98" width="26" height="22" fill="#BFD0EC"/><rect x="104" y="98" width="26" height="22" fill="#2F5DA8"/><rect x="132" y="98" width="26" height="22" fill="#7B9AD0"/><rect x="160" y="98" width="26" height="22" fill="#BFD0EC"/><rect x="192" y="98" width="26" height="22" fill="#2F5DA8"/><rect x="220" y="98" width="26" height="22" fill="#7B9AD0"/><rect x="248" y="98" width="26" height="22" fill="#BFD0EC"/><rect x="280" y="98" width="26" height="22" fill="#2F5DA8"/><rect x="308" y="98" width="26" height="22" fill="#7B9AD0"/><rect x="336" y="98" width="26" height="22" fill="#BFD0EC"/></g>
+              <rect x="420" y="28" width="320" height="32" rx="4" fill="#fff" stroke="#2F5DA8" stroke-width="2"/><text class="t2" x="580" y="49" text-anchor="middle">Depthwise conv, fast path: 8.4 ms</text>
+              <rect x="420" y="94" width="320" height="32" rx="4" fill="#fff" stroke="#B4532A" stroke-width="2"/><text class="t2" x="580" y="115" text-anchor="middle">Depthwise conv, slow fallback: 355.6 ms</text>
+              <path d="M368 43H416" stroke="#2F5DA8" stroke-width="2"/><path d="M368 109H416" stroke="#B4532A" stroke-width="2" stroke-dasharray="5 4"/>
+              <text class="m2" x="16" y="156">Each square is one number; the three shades are three channels. Same values, different order in memory.</text>
+            </svg>
+          </figure>
+          <pre><code># Original LayerNorm: permute, normalise, permute back.
+# The result keeps channels-last strides.
+x = self.norm(x.permute(0, 2, 3, 1)).permute(0, 3, 1, 2)
+
+# Restoring a contiguous layout sends the next conv down the fast path.
+x = self.norm(x.permute(0, 2, 3, 1)).permute(0, 3, 1, 2).contiguous()</code></pre>
+          <p class="small">Simplified to show the idea. My full rewrite removes the permutes entirely.</p>
+          <div class="tablewrap"><table>
+            <thead><tr><th>One 400×600 image, Apple M1</th><th class="n">Original</th><th class="n">Fixed</th></tr></thead>
+            <tbody>
+              <tr><td>PyTorch</td><td class="n">15.4 s</td><td class="n">1.39 s</td></tr>
+              <tr><td>ONNX Runtime</td><td class="n">1.10 s</td><td class="n">0.65 s</td></tr>
+            </tbody>
+          </table></div>
+          <p class="small">Batch 1, FP32, median of 5 timed runs after a warm-up, each configuration in its own process.</p>
+          <p>The most useful result was that the same rewrite made PyTorch slightly slower on the x86 cloud machine and 11× faster on Arm. The best way to deploy a model depends on the hardware, which is why this project measures on real devices.</p>
+
+          <h4>Not trusting my own numbers</h4>
+          <p>The laptop has no fan, and runs straight after long PyTorch runs were up to 40% slower, so I reran them from a cool machine and added a cooldown option to the benchmark script. Two tools also disagreed on the multiply-add count (7.7 and 9.3 billion), so I now name the tool whenever I quote it. Next: Snapdragon phones, memory-limited PCs, image quality against the paper, and operator fusion.</p>
+        </div>
+      </details>
+    </div>
+    <div class="resume-date">Oct 2026 – Present</div>
+  </div>
+
+  <!-- VULKAN -->
+  <div class="resume-item" id="vulkan">
+    <div class="resume-content">
+      <h3>Vulkan GPU Compute Profiler</h3>
+      <div class="subheading">C++17, Vulkan, GLSL</div>
+      <ul>
+        <li>A headless Vulkan N-body simulation that times every stage of GPU work with timestamp queries.</li>
+        <li>Found a fixed per-step submit cost and batched it away: 1.42× faster at 2,048 particles, bit-identical results.</li>
+        <li>Tiled the force kernel through on-chip shared memory: 2.25× faster at 16,384 particles on an NVIDIA RTX 4090.</li>
+      </ul>
+      <p class="links"><a href="https://github.com/mideyy7/vulkan-profiler">GitHub</a></p>
+
+      <details class="deep">
+        <summary>Deep dive</summary>
+        <div class="dive">
+          <p class="why-google"><strong>Relevant to:</strong> GPU and accelerator performance, Android graphics and compute, performance tooling.</p>
+
+          <h4>Why I built it</h4>
+          <p>I'd built a GPU project before but wanted to understand every line, so I started again from scratch to learn Vulkan properly. An N-body simulation, where every particle pulls on every other, is simple to describe and heavy to compute, so it's a good test of a GPU.</p>
+
+          <h4>Measure first, then optimise</h4>
+          <p>Before changing anything I made the numbers trustworthy. <code>vkCmdWriteTimestamp</code> at every stage boundary gives GPU time per stage, and every result is checked against a double-precision CPU reference, including particle counts that don't divide evenly into workgroups. Every test runs with the validation and synchronisation layers on and must finish with zero messages. A canary test deliberately leaves out a barrier to prove the checker catches it.</p>
+
+          <h4>Fix 1: the cost of asking the GPU to start</h4>
+          <p>With one step per submit, every step paid for a submit and a CPU wait. The gap between frame time and GPU time stayed at 30 to 60 µs per step whatever the size, so at small sizes it was most of the frame. Recording 32 steps into one command buffer, with GPU barriers between them instead of a CPU round trip, cut that overhead from 40.1 µs to 1.6 µs per step.</p>
+          <figure>
+            <img src="assets/vk-batching.svg" alt="Chart of frame time per step against particle count on an RTX 4090, with one step per submit against 32 steps per submit.">
+            <figcaption>Frame time per step against particle count, one step per submit against 32, RTX 4090. The gap at small sizes is the fixed overhead that batching removes. Chart generated by the repository's benchmark scripts.</figcaption>
+          </figure>
+          <p>Results stay bit-identical because batching changes when the CPU waits, not what the GPU computes. A test checks this byte for byte after 800 steps.</p>
+
+          <h4>Fix 2: stop re-reading slow memory</h4>
+          <p>In the naive kernel, each thread reads all N particles from main GPU memory, so a 64-thread workgroup reads every particle 64 times. In the tiled kernel, the 64 threads each load one particle into shared memory, wait at a barrier, and all read the tile from there. Two details mattered for correctness: every thread must reach every barrier, even past the end of the array, and the last tile can be partial.</p>
+          <figure>
+            <img src="assets/vk-tiling.svg" alt="Chart comparing naive and tiled force kernel time across particle counts on an RTX 4090.">
+            <figcaption>Naive against tiled force kernel across particle counts, RTX 4090.</figcaption>
+          </figure>
+          <div class="tablewrap"><table>
+            <thead><tr><th>Particles</th><th class="n">Naive</th><th class="n">Tiled</th><th class="n">Speedup</th></tr></thead>
+            <tbody>
+              <tr><td>2,048</td><td class="n">86.7 µs</td><td class="n">40.2 µs</td><td class="n">2.15×</td></tr>
+              <tr><td>16,384</td><td class="n">715.7 µs</td><td class="n">313.9 µs</td><td class="n">2.28×</td></tr>
+              <tr><td>32,768</td><td class="n">1,630.9 µs</td><td class="n">850.4 µs</td><td class="n">1.92×</td></tr>
+            </tbody>
+          </table></div>
+          <p>On an Apple M1 through MoltenVK the same tiling gave only 1.17×. The M1's unified memory and large caches already soften the naive kernel's repeated reads, so there is less to save.</p>
+        </div>
+      </details>
+    </div>
+    <div class="resume-date">2026</div>
+  </div>
+
+  <!-- RAFTKV -->
+  <div class="resume-item" id="raftkv">
+    <div class="resume-content">
+      <h3>RaftKV</h3>
+      <div class="subheading">Distributed key-value store · C++20</div>
+      <ul>
+        <li>A replicated key-value store that keeps 5 servers in agreement using the Raft consensus algorithm.</li>
+        <li>About 1,900 writes per second from 200 clients; recovers from a leader crash in a median 520 ms with zero committed writes lost.</li>
+        <li>A randomised model checker found 0 safety violations across 1,000 crash-and-partition schedules.</li>
+      </ul>
+      <p class="links"><a href="https://github.com/mideyy7/raftkv">GitHub</a></p>
+
+      <details class="deep">
+        <summary>Deep dive</summary>
+        <div class="dive">
+          <p class="why-google"><strong>Relevant to:</strong> Google Cloud storage and distributed infrastructure.</p>
+
+          <h4>The design decision that made it testable</h4>
+          <p>The consensus logic, <code>RaftCore</code>, reads no clock and touches no socket. Time and randomness come in as inputs, and it returns what to save, what to send and what to apply. That makes Raft fully deterministic, so a whole cluster can run in one process on a simulated network that drops, reorders and partitions messages from a seed. A separate driver thread does the real work: write to disk and fsync, send over TCP, then apply to the table.</p>
+          <figure>
+            <svg viewBox="0 0 760 230" role="img" aria-labelledby="rf-d">
+              <title id="rf-d">RaftCore is a pure state machine. The RaftNode driver persists, sends and applies what it returns, over either the TCP transport or an in-process test transport.</title>
+              <defs><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#6C757D"/></marker></defs>
+              <style>.b3{fill:#fff;stroke:#CED4DA;stroke-width:1.5}.k3{stroke:#2F5DA8;stroke-width:2}.t3{font:13px "Open Sans",sans-serif;fill:#343A40}.m3{font:11.5px "Open Sans",sans-serif;fill:#868E96}.l3{stroke:#6C757D;stroke-width:1.5;fill:none}</style>
+              <rect class="b3 k3" x="250" y="16" width="260" height="70" rx="6"/><text class="t3" x="380" y="42" text-anchor="middle">RaftCore</text><text class="m3" x="380" y="60" text-anchor="middle">pure state machine: no clock, no I/O</text><text class="m3" x="380" y="76" text-anchor="middle">follower / candidate / leader</text>
+              <text class="m3" x="16" y="44">tick, message, propose</text><path class="l3" d="M140 51H248" marker-end="url(#a2)"/>
+              <path class="l3" d="M380 86V118" marker-end="url(#a2)"/><text class="m3" x="390" y="108">ready(): state to save, messages, entries to apply</text>
+              <rect class="b3" x="230" y="120" width="300" height="40" rx="6"/><text class="t3" x="380" y="145" text-anchor="middle">RaftNode driver thread</text>
+              <rect class="b3" x="16" y="180" width="200" height="40" rx="6"/><text class="t3" x="116" y="205" text-anchor="middle">WAL + fsync, CRC</text>
+              <rect class="b3" x="280" y="180" width="200" height="40" rx="6"/><text class="t3" x="380" y="205" text-anchor="middle">TCP or in-process network</text>
+              <rect class="b3" x="544" y="180" width="200" height="40" rx="6"/><text class="t3" x="644" y="205" text-anchor="middle">Key-value table</text>
+              <path class="l3" d="M290 160L190 178" marker-end="url(#a2)"/><path class="l3" d="M380 160V178" marker-end="url(#a2)"/><path class="l3" d="M470 160L570 178" marker-end="url(#a2)"/>
+              <text class="m3" x="116" y="174" text-anchor="middle">1. persist</text><text class="m3" x="430" y="174">2. send</text><text class="m3" x="644" y="174" text-anchor="middle">3. apply</text>
+            </svg>
+            <figcaption>Keeping the algorithm free of time and I/O is what makes every failure reproducible from a seed.</figcaption>
+          </figure>
+
+          <h4>Breaking it on purpose</h4>
+          <p>Raft is easy when nothing fails, so most of the work went into failures. The model checker runs random schedules of ticks, deliveries, crashes, restarts, partitions and heals against a simple map, and checks five safety properties after every step: one leader per term, matching logs, matching state machines, committed writes survive, and commit bounds. A failing seed prints a schedule I can replay. Separately, scripts start real node processes and <code>kill -9</code> them under load, then check every acknowledged write survived.</p>
+
+          <h4>Details that matter in production</h4>
+          <p>Every term, vote and log entry is written and fsynced before anything is acknowledged, and a half-written record from a crash is detected by CRC and dropped on restart. Each write carries a client ID and sequence number, so a retried write is applied exactly once. Reads ask the leader to confirm it still holds a majority first, so a cut-off old leader can't return stale data.</p>
+          <div class="tablewrap"><table>
+            <thead><tr><th>Measured on 5 node processes, one 8-core machine</th><th class="n">Result</th></tr></thead>
+            <tbody>
+              <tr><td>Write throughput, 200 clients</td><td class="n">~1,900 ops/s, P99 162 ms</td></tr>
+              <tr><td>Leader failure, 25 <code>kill -9</code> trials</td><td class="n">median 520 ms, worst 601 ms</td></tr>
+              <tr><td>50 kill-and-recover cycles</td><td class="n">0 committed writes lost</td></tr>
+            </tbody>
+          </table></div>
+        </div>
+      </details>
+    </div>
+    <div class="resume-date">2026</div>
+  </div>
+
+  <!-- RACECONDITION-Z -->
+  <div class="resume-item" id="racecondition">
+    <div class="resume-content">
+      <h3>RaceCondition-Z</h3>
+      <div class="subheading">Multithreaded F1 telemetry simulator · C++23</div>
+      <ul>
+        <li>20 simulated cars streaming telemetry at 50 Hz across five threads, coordinated by lock-free queues.</li>
+        <li>Lock-free ring buffer at about 28 million operations a second, 12× faster than a mutex on the same workload.</li>
+        <li>55 GoogleTest cases with a stress test for every concurrent structure, clean under ThreadSanitizer.</li>
+      </ul>
+      <p class="links"><a href="https://github.com/mideyy7/Formula-One-Telemetry-Simulator">GitHub</a></p>
+
+      <details class="deep">
+        <summary>Deep dive</summary>
+        <div class="dive">
+          <p class="why-google"><strong>Relevant to:</strong> systems and infrastructure, low-latency C++.</p>
+          <figure>
+            <img src="assets/f1-race.png" alt="Terminal output of a simulated race: standings, a car in the pits, a track-limits penalty, and the fastest lap." width="844" height="713">
+            <figcaption>A live race: a car in the pits, a track-limits penalty, and the fastest lap claimed through a real cross-thread race.</figcaption>
+          </figure>
+          <h4>How the threads talk</h4>
+          <figure>
+            <img src="assets/f1-architecture.svg" alt="Architecture diagram: the generator thread feeds a lock-free ring buffer to the lap-time consumer, and pool workers push race events into a multi-producer queue.">
+          </figure>
+          <p>High-rate telemetry goes through a single-producer ring buffer; low-rate race events from up to three threads go through a Vyukov-style multi-producer queue. The fastest lap is claimed with a compare-and-swap, so exactly one thread wins. All memory ordering is explicit acquire/release.</p>
+          <h4>Every claim gets a benchmark</h4>
+          <figure>
+            <img src="assets/f1-benchmarks.png" alt="Benchmark output comparing each lock-free structure with a mutex-based baseline." width="784" height="629">
+            <figcaption>Each lock-free structure against a mutex and deque on the same workload, -O3 on an Apple M1. Throughput varies between runs: this run shows 8.8× for the ring buffer, another gave 12×.</figcaption>
+          </figure>
+          <p>The event queue is only 1.7× faster than a mutex, and I wanted to know why rather than hide it. Every push allocates a node, and that allocation costs the same with or without a lock, so the next step would be a node freelist or a bounded array queue. I also measured the cache-line padding on the ring buffer instead of assuming it helps: padded is 1.3× faster.</p>
+        </div>
+      </details>
+    </div>
+    <div class="resume-date">2026</div>
+  </div>
+
+</section>
+
+<!-- SKILLS -->
+<section class="resume-section auto" id="skills">
+  <h2>Skills</h2>
+  <p class="skills-head">Languages</p>
+  <ul class="chips"><li>C++</li><li>Kotlin</li><li>Python</li><li>C</li><li>Java</li><li>TypeScript</li><li>GLSL</li><li>SystemVerilog</li></ul>
+  <p class="skills-head">Android and mobile</p>
+  <ul class="chips"><li>Jetpack Compose</li><li>ViewModel and StateFlow</li><li>NDK / JNI</li><li>Room</li><li>WorkManager</li><li>ML Kit</li><li>Retrofit and OkHttp</li><li>Firebase</li><li>Google Maps Platform</li><li>Google Play</li></ul>
+  <p class="skills-head">ML and performance</p>
+  <ul class="chips"><li>PyTorch</li><li>LiteRT</li><li>ONNX Runtime</li><li>torch.profiler</li><li>Distillation</li><li>int8 quantisation</li><li>Vulkan compute</li><li>Benchmarking</li></ul>
+  <p class="skills-head">Systems and tools</p>
+  <ul class="chips"><li>Linux</li><li>Multithreading and lock-free structures</li><li>TCP and sockets</li><li>Raft consensus</li><li>CMake</li><li>GoogleTest</li><li>ThreadSanitizer</li><li>Docker</li><li>PostgreSQL</li><li>Git</li><li>GitLab CI</li></ul>
+</section>
+
+<!-- AWARDS -->
+<section class="resume-section auto" id="achievements">
+  <h2>Achievements</h2>
+  <ul class="awards">
+    <li><strong>Imperial College Algothon 2026</strong> — 1st Place (Jump Trading Track)</li>
+    <li><strong>Citadel | Citadel Securities Europe Spring Terminal Invitational</strong> — Top 10</li>
+    <li><strong>Compare The Market | Claude Plug-in Hackathon</strong> — 1st Place</li>
+    <li><strong>GreatUniHack 2026</strong> — Best Use of n8n</li>
+    <li><strong>LeedsHack 2026</strong> — Best Use of Solana</li>
+    <li><strong>HackLondon 2026</strong> — Best Use of MongoDB Atlas</li>
+    <li><strong>Re-Think and Re-Design Hackathon</strong> — Overall 1st Place</li>
+    <li><strong>Compare The Market | Optimising AI Workflow Hackathon</strong> — Most Ambitious Award</li>
+    <li><strong>Google Developer Group Build With AI Hackathon</strong> — Best Workflow Innovation</li>
+    <li><strong>UKMT Senior Mathematical Challenge</strong> — 2× Silver (2023 &amp; 2024)</li>
+  </ul>
+</section>
+
+</main>
+
+<script>
+  // Mobile menu toggle.
+  (function () {
+    var nav = document.getElementById('sideNav');
+    var btn = nav.querySelector('.menu-btn');
+    btn.addEventListener('click', function () {
+      var open = nav.classList.toggle('open');
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    nav.querySelectorAll('ul a').forEach(function (a) {
+      a.addEventListener('click', function () { nav.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); });
+    });
+  })();
+  // Highlight the current section in the sidebar.
+  (function () {
+    if (!('IntersectionObserver' in window)) return;
+    var links = document.querySelectorAll('#sideNav ul a');
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        links.forEach(function (a) { a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id); });
+      });
+    }, { rootMargin: '-40% 0px -55% 0px' });
+    document.querySelectorAll('section.resume-section').forEach(function (s) { io.observe(s); });
+  })();
+  // Opening a deep dive from a link (e.g. #research) expands it.
+  (function () {
+    function openFromHash() {
+      var el = location.hash && document.querySelector(location.hash);
+      var d = el && el.querySelector('details.deep');
+      if (d) d.open = true;
+    }
+    window.addEventListener('hashchange', openFromHash); openFromHash();
+  })();
+</script>
+</body>
+</html>
