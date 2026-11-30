@@ -94,6 +94,21 @@
   .dive h4 { font-size: 1.05rem; font-weight: 600; color: var(--heading); margin: 1.75rem 0 .5rem; }
   .dive p { margin: 0 0 1rem; }
   .why-google { background: var(--panel); border-left: 4px solid var(--accent); padding: .85rem 1.1rem; margin: .5rem 0 1rem; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: .75rem; margin: .25rem 0 1rem; }
+  .stats div { background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; padding: .8rem .9rem; }
+  .stats b { display: block; font: 700 1.6rem "Jost", sans-serif; color: var(--accent); line-height: 1.2; }
+  .stats span { font-size: .9rem; }
+  @media (max-width: 575px) { .stats { grid-template-columns: 1fr; } }
+  .dive ul { margin: 0 0 1rem; }
+  .shots figure { margin: .75rem 0 0; }
+  .shots img { max-width: 620px; width: 100%; }
+  pre.term { background: #1f2430; color: #d7dae0; }
+  .phones { display: grid; grid-template-columns: repeat(2, minmax(0, 240px)); gap: 1.25rem; margin: .5rem 0 .25rem; }
+  .phones.one { grid-template-columns: minmax(0, 240px); }
+  .phones figure { margin: 0; }
+  .phones img { border-radius: 14px; box-shadow: 0 .3rem 1rem rgba(0,0,0,.12); }
+  figure.phonevid video { display: block; margin: 0 auto; width: 100%; max-width: 280px; height: auto; border-radius: 16px; box-shadow: 0 .3rem 1rem rgba(0,0,0,.12); background: #F4F3EF; }
+  figure.phonevid figcaption { max-width: 34rem; }
   figure { margin: 1rem 0 1.25rem; }
   figure img, figure svg { display: block; max-width: 100%; height: auto; border: 1px solid var(--rule); border-radius: 4px; background: #fff; }
   figcaption { font-size: .85rem; color: var(--sub); margin-top: .45rem; }
@@ -159,7 +174,7 @@
 <!-- ABOUT -->
 <section class="resume-section" id="about">
   <h1>Ayomide <span class="text-accent">Ojediran</span></h1>
-  <div class="contact">London, UK · <a href="mailto:oj.ayomide1@gmail.com">oj.ayomide1@gmail.com</a></div>
+  <div class="contact">Manchester, UK · <a href="mailto:oj.ayomide1@gmail.com">oj.ayomide1@gmail.com</a></div>
   <p class="lead">I'm a second-year Computer Science student at the University of Manchester.</p>
   <div class="social">
     <a href="https://linkedin.com/in/mideyy7" aria-label="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9h4v12H3zM9 9h3.8v1.7h.1c.5-1 1.8-2 3.8-2 4 0 4.8 2.6 4.8 6V21h-4v-5.5c0-1.3 0-3-1.8-3s-2.1 1.4-2.1 2.9V21H9z"/></svg></a>
@@ -296,17 +311,19 @@
       <details class="deep">
         <summary>Deep dive</summary>
         <div class="dive">
-          <p class="why-google"><strong>Relevant to:</strong> Android apps and platform, on-device AI (LiteRT, Gemini Nano), search.</p>
 
           <figure>
-            <img src="assets/retrieve-search.jpg" alt="Retrieve's search screen: the query 'raft log matching' returns COMP26120 week 6 slide 14 and the 32:10 moment in the lecture recording." width="1568" height="764">
-            <figcaption>Searching "raft log matching" finds the slide and the exact minute in the recording. From the Retrieve website.</figcaption>
+            <video controls muted playsinline preload="none" poster="assets/retrieve-demo-poster.jpg" width="1920" height="960" style="display:block;width:100%;height:auto;border:1px solid var(--rule);border-radius:4px;background:#fff">
+              <source src="assets/retrieve-demo.mp4" type="video/mp4">
+            </video>
+            <figcaption>45 seconds of the release app on my Galaxy Tab A7, recorded over adb with MIT OpenCourseWare 6.0001 slides and lecture captions: search by meaning (121 ms on the tablet), the matching slide with your words highlighted, jumping to 37:02 in a lecture, a filtered search (2 ms), and Ask. Waiting time in Ask is sped up and labelled.</figcaption>
           </figure>
 
           <h4>The problem</h4>
-          <p>Revising means finding where something was taught: one slide in fourteen PDFs, or one minute in a two-hour recording. Many slide decks are just images, so Ctrl+F finds nothing, and phone search can't look inside any of it. I wanted to type what I remembered and land on the right slide or minute, without uploading my course material anywhere.</p>
+          <p>Revising means finding where something was taught: one slide in fourteen PDFs, or one minute in a two-hour recording. Many slide decks are just pictures of text, so Ctrl+F finds nothing, and phone search can't look inside any of it. I wanted to type what I remembered and land on the right slide or minute, without uploading my course material anywhere. Everything in Retrieve runs on the phone, and the release app has no internet permission at all.</p>
 
           <h4>How it works</h4>
+          <p>There are two kinds of search, and Retrieve uses both. <strong>Keyword search</strong> finds slides containing your words, ranked by BM25, the standard formula that rewards rare words appearing often. <strong>Meaning search</strong> uses a small neural network that turns any sentence into a list of 384 numbers (an "embedding"), so sentences that mean the same thing end up close together even when they share no words. The two result lists are merged.</p>
           <figure>
             <svg viewBox="0 0 760 300" role="img" aria-labelledby="rt-d">
               <title id="rt-d">Import turns PDFs and captions into chunks stored in Room. A query goes to the C++ engine for BM25 results and to the embedding model for meaning results; the two lists are fused and shown as a slide or a timestamp, or passed to Gemma for an answer.</title>
@@ -334,10 +351,15 @@
             </svg>
             <figcaption>Heavy work happens once, at import. Each search only touches the prepared index and embeddings.</figcaption>
           </figure>
-          <p>The query language lets you narrow a search the way you remember it, for example <code>module:COMP26120 week:4..6 "amortised" NOT tutorial</code>. A lexer and recursive-descent parser turn it into a syntax tree, and the planner applies filters first and orders terms by how rare they are. On 210 benchmark queries the median takes 8.9 µs planned against 171 µs naive, and both give bit-identical results on 1,000 random queries.</p>
+          <h4>A search language, and a planner to run it fast</h4>
+          <p>You can narrow a search the way you remember it, for example <code>module:COMP26120 week:4..6 "amortised" NOT tutorial</code>. A hand-written parser turns that into a tree, then a planner decides the order to do the work in: apply the module and week filters first so there's less to score, and look up the rarest words first. It's the same idea a database uses. On 210 benchmark queries the median takes <strong>8.9 µs planned against 171 µs</strong> running the query left to right, about 21× faster, and both give bit-identical results on 1,000 random queries.</p>
 
           <h4>Making search by meaning fit on a phone</h4>
-          <p>Keyword search misses a slide that uses different words from your question, so I added an embedding model. The off-the-shelf one took 270 ms per query on my test tablet. I distilled a smaller student in PyTorch that keeps three of the teacher's six layers and a pruned vocabulary, then quantised it to int8.</p>
+          <p>The off-the-shelf embedding model took 270 ms per query on my 3 GB test tablet, too slow to feel instant. Two standard techniques shrank it:</p>
+          <ul>
+            <li><strong>Distillation:</strong> train a smaller "student" model to copy a bigger "teacher". Mine keeps three of the teacher's six layers and only the 13,164 word pieces it actually needs (from 30,522), trained in PyTorch on lecture text and Wikipedia articles. Its embeddings agree with the teacher's with a similarity of 0.915, up from 0.558 before training.</li>
+            <li><strong>Quantisation:</strong> store each of the model's numbers in 8 bits instead of 32. That makes the file about 4× smaller and the maths cheaper.</li>
+          </ul>
           <div class="tablewrap"><table>
             <thead><tr><th>Model</th><th class="n">Parameters</th><th class="n">Size</th><th class="n">On the tablet</th></tr></thead>
             <tbody>
@@ -357,10 +379,6 @@
               <tr><td>Both combined (shipped)</td><td class="n">86.8%</td></tr>
             </tbody>
           </table></div>
-          <p class="small">With 121 questions the differences aren't statistically significant; the 95% intervals overlap. That's stated in the repository too.</p>
-
-          <h4>What didn't work</h4>
-          <p>My first Ask design gave Gemma four passages and let it write freely. Only 11 of 30 answers were faithful to the slides, and most failures were the 1B model misreading a passage it had been given. The second design shows the key sentences word for word first and limits Gemma to two sentences from two passages: 16 of 30. In both runs, no citation pointed outside the given passages and every off-topic question was refused. Answers still take about 20 seconds to start on a 3 GB tablet, which is why final measurements are moving to a newer phone.</p>
         </div>
       </details>
     </div>
@@ -379,21 +397,46 @@
       <p class="links"><a href="https://github.com/mideyy7/GDG-Hackathon">GitHub</a></p>
 
       <details class="deep">
-        <summary>Deep dive: the Android client</summary>
+        <summary>Deep dive</summary>
         <div class="dive">
-          <p class="why-google"><strong>Relevant to:</strong> Android apps, Jetpack libraries, developer tools.</p>
           <h4>What it does</h4>
-          <p>DevCore takes a task like "add rate limiting to the login endpoint", writes a plan, waits for you to approve it, then has one agent write the code and another review it before opening a pull request. The Android app does everything the web dashboard does: GitHub sign-in, submitting tasks, approving plans, run history, and a live terminal showing the agents' progress. It talks to the same backend, which I didn't change.</p>
-          <h4>How it's built</h4>
+          <p>Most AI coding tools write code and stop there. In a real team a change also needs a plan, a review, a check for security problems, and a pull request (a proposed change to a codebase that a person reviews before it's merged). DevCore does all of that. You describe a task in plain English, such as "add rate limiting to the login endpoint", and get back a reviewed pull request on GitHub. You can use it from a web dashboard, the Android app, Telegram or WhatsApp.</p>
+          <figure>
+            <svg viewBox="0 0 760 250" role="img" aria-labelledby="dc-f">
+              <title id="dc-f">DevCore's flow: a plain-English task becomes a plan; a person approves, rejects or refines it; a generator agent writes code and a reviewer agent checks it, for up to three rounds; a security review runs; then a branch and pull request are opened on GitHub.</title>
+              <defs><marker id="dca" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#6C757D"/></marker></defs>
+              <style>.db{fill:#fff;stroke:#CED4DA;stroke-width:1.5}.dk{stroke:#2F5DA8;stroke-width:2}.dh{fill:#F8F9FA;stroke:#E0A030;stroke-width:2}.dt{font:13px "Open Sans",sans-serif;fill:#343A40}.dm{font:11.5px "Open Sans",sans-serif;fill:#868E96}.dn{font:700 12px "Open Sans",sans-serif;fill:#2F5DA8}.dl{stroke:#6C757D;stroke-width:1.5;fill:none}</style>
+              <rect class="db" x="16" y="20" width="220" height="64" rx="6"/><text class="dn" x="30" y="42">1</text><text class="dt" x="46" y="42">Task in plain English</text><text class="dm" x="46" y="62">web, Android, Telegram</text><text class="dm" x="46" y="76">or WhatsApp</text>
+              <rect class="db dk" x="270" y="20" width="220" height="64" rx="6"/><text class="dn" x="284" y="42">2</text><text class="dt" x="300" y="42">Plan written first</text><text class="dm" x="300" y="62">files to change and risks,</text><text class="dm" x="300" y="76">using search over the repo</text>
+              <rect class="db dh" x="524" y="20" width="220" height="64" rx="6"/><text class="dn" x="538" y="42">3</text><text class="dt" x="554" y="42">A person decides</text><text class="dm" x="554" y="62">approve, reject or refine.</text><text class="dm" x="554" y="76">Nothing runs until then.</text>
+              <path class="dl" d="M236 52H266" marker-end="url(#dca)"/><path class="dl" d="M490 52H520" marker-end="url(#dca)"/>
+              <path class="dl" d="M634 84V112H126V136" marker-end="url(#dca)"/>
+              <rect class="db dk" x="16" y="140" width="220" height="64" rx="6"/><text class="dn" x="30" y="162">4</text><text class="dt" x="46" y="162">Generator writes code</text><text class="dt" x="46" y="182">Reviewer checks it</text><text class="dm" x="46" y="198">up to 3 rounds of feedback</text>
+              <text x="214" y="180" text-anchor="middle" style="font:22px 'Open Sans',sans-serif;fill:#2F5DA8">&#x21BB;</text>
+              <rect class="db" x="270" y="140" width="220" height="64" rx="6"/><text class="dn" x="284" y="162">5</text><text class="dt" x="300" y="162">Security review</text><text class="dm" x="300" y="182">can block risky code</text><text class="dm" x="300" y="196">before anything is pushed</text>
+              <rect class="db" x="524" y="140" width="220" height="64" rx="6"/><text class="dn" x="538" y="162">6</text><text class="dt" x="554" y="162">Branch + pull request</text><text class="dm" x="554" y="182">on GitHub, for a person</text><text class="dm" x="554" y="196">to review and merge</text>
+              <path class="dl" d="M236 172H266" marker-end="url(#dca)"/><path class="dl" d="M490 172H520" marker-end="url(#dca)"/>
+              <text class="dm" x="16" y="236">A live "agent terminal" streams every step to the dashboard and the Android app as it happens.</text>
+            </svg>
+          </figure>
+          <p>It's a TypeScript monorepo of small services: a gateway that signs users in and routes requests, an orchestrator that runs each task through the steps above, a planning engine, an agent runner, and the clients. I led a team of four at the Google Developer Group hackathon, where it won Best Workflow Innovation.</p>
+
+          <h4>My follow-up: a native Android app</h4>
+          <p>After the hackathon I built an Android client in Kotlin and Jetpack Compose that does everything the web dashboard does: GitHub sign-in, choosing a repository, submitting tasks, approving or refining plans, run history, and the live agent terminal. It talks to the same backend, which I didn't change. It's 34 Kotlin source files and about 2,900 lines, with 58 tests.</p>
+          <div class="phones one">
+            <figure>
+              <img src="assets/devcore-android-signin.jpg" alt="DevCore Android app sign-in screen: Mission Control, Connect your workspace, with a Connect GitHub button and the server address it talks to." width="540" height="1125" loading="lazy">
+              <figcaption>The app's sign-in screen, built from the repository and run on an Android 14 emulator.</figcaption>
+            </figure>
+          </div>
           <ul>
-            <li>Jetpack Compose screens, each with one ViewModel exposing a single <code>StateFlow</code> of UI state.</li>
-            <li>Retrofit, OkHttp and kotlinx.serialization for the API. The live agent terminal uses OkHttp's server-sent events support, because Android has no browser <code>EventSource</code>.</li>
-            <li>Hand-written dependency injection. The app is small enough that Hilt would add ceremony without real benefit.</li>
+            <li><strong>Structure:</strong> each screen has one ViewModel holding all of its state in a single <code>StateFlow</code>, so the screen just draws whatever the current state is.</li>
+            <li><strong>Networking:</strong> Retrofit, OkHttp and kotlinx.serialization. The live terminal uses server-sent events (a connection the server keeps open to push updates), through OkHttp, because Android has no browser <code>EventSource</code>.</li>
+            <li><strong>No dependency-injection framework:</strong> I wired dependencies by hand, because the app is small enough that Hilt would add ceremony without real benefit.</li>
           </ul>
-          <h4>A problem the web app didn't have</h4>
-          <p>The web dashboard signs in with GitHub by redirecting the page and getting a callback URL back. A native app has no callback it can always catch without setting up verified App Links for whatever domain each deployment uses. Since the app creates its session ID before sign-in starts, I open GitHub's sign-in page in a Chrome Custom Tab and re-check the session whenever the app comes back to the foreground. It works with no backend changes and no deep links.</p>
+
           <h4>Testing</h4>
-          <p>Every ViewModel has tests against a fake repository, the networking layer is tested against MockWebServer with the real serialisation, and the Compose components have UI tests that run on the JVM with Robolectric, so no emulator is needed.</p>
+          <p>Every ViewModel is tested against a fake repository, the networking layer against MockWebServer with the real serialisation, and the Compose components have UI tests that run on the JVM through Robolectric, so no emulator is needed.</p>
         </div>
       </details>
     </div>
@@ -413,19 +456,42 @@
       <p class="links"><a href="https://meetspot--meetspot-production.us-east4.hosted.app/">Live web app</a><a href="https://github.com/mideyy7/MeetSpot">GitHub</a></p>
 
       <details class="deep">
-        <summary>Deep dive: the Android app</summary>
+        <summary>Deep dive</summary>
         <div class="dive">
-          <p class="why-google"><strong>Relevant to:</strong> Android, Google Maps Platform, Firebase.</p>
+          <figure class="phonevid">
+            <video controls muted playsinline preload="none" poster="assets/meetspot-android-demo-poster.jpg" width="720" height="1600">
+              <source src="assets/meetspot-android-demo.mp4" type="video/mp4">
+            </video>
+          </figure>
           <h4>What it does</h4>
-          <p>Two people enter where they're starting from. MeetSpot searches real places, works out both journeys, drops anywhere too far for either person, and ranks what's left by how fair it is. Groups can share a room that updates live for everyone, and Gemini suggests a pick for the group.</p>
-          <h4>How it's built</h4>
+          <p>Two friends in different parts of a city want to meet. Picking somewhere halfway on a map doesn't work, because travel time depends on transport links, not distance. MeetSpot takes both starting points and what you're after, finds real places, works out both journeys, and suggests the fairest options.</p>
+          <h4>How it picks a fair place</h4>
+          <figure>
+            <svg viewBox="0 0 760 200" role="img" aria-labelledby="ms-f">
+              <title id="ms-f">MeetSpot finds both starting points, searches places near the midpoint and checks the weather, gets journey times for both people, drops places too far for either, scores the rest on longest journey, the gap between journeys and rating, then Gemini picks one for the group.</title>
+              <defs><marker id="msa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#6C757D"/></marker></defs>
+              <style>.mb{fill:#fff;stroke:#CED4DA;stroke-width:1.5}.mk{stroke:#2F5DA8;stroke-width:2}.mt{font:13px "Open Sans",sans-serif;fill:#343A40}.mm{font:11.5px "Open Sans",sans-serif;fill:#868E96}.ml{stroke:#6C757D;stroke-width:1.5;fill:none}</style>
+              <rect class="mb" x="16" y="16" width="168" height="66" rx="6"/><text class="mt" x="100" y="40" text-anchor="middle">Find both points</text><text class="mm" x="100" y="58" text-anchor="middle">and the midpoint</text><text class="mm" x="100" y="72" text-anchor="middle">(Geocoding)</text>
+              <rect class="mb" x="206" y="16" width="168" height="66" rx="6"/><text class="mt" x="290" y="40" text-anchor="middle">Search real places</text><text class="mm" x="290" y="58" text-anchor="middle">near the midpoint, plus</text><text class="mm" x="290" y="72" text-anchor="middle">the forecast (Places, Weather)</text>
+              <rect class="mb" x="396" y="16" width="168" height="66" rx="6"/><text class="mt" x="480" y="40" text-anchor="middle">Both journeys</text><text class="mm" x="480" y="58" text-anchor="middle">to every place at once</text><text class="mm" x="480" y="72" text-anchor="middle">(Routes matrix)</text>
+              <rect class="mb" x="586" y="16" width="158" height="66" rx="6"/><text class="mt" x="665" y="40" text-anchor="middle">Drop places</text><text class="mm" x="665" y="58" text-anchor="middle">too far for either</text><text class="mm" x="665" y="72" text-anchor="middle">person</text>
+              <path class="ml" d="M184 49H202" marker-end="url(#msa)"/><path class="ml" d="M374 49H392" marker-end="url(#msa)"/><path class="ml" d="M564 49H582" marker-end="url(#msa)"/>
+              <path class="ml" d="M665 82V100H290V114" marker-end="url(#msa)"/>
+              <rect class="mb mk" x="120" y="118" width="340" height="66" rx="6"/><text class="mt" x="290" y="140" text-anchor="middle">Score each place (lower is better)</text><text class="mm" x="290" y="160" text-anchor="middle">2 × longest journey + 1.5 × gap between journeys</text><text class="mm" x="290" y="175" text-anchor="middle">− 3 × rating, adjusted for rain or cold</text>
+              <rect class="mb" x="500" y="118" width="244" height="66" rx="6"/><text class="mt" x="622" y="140" text-anchor="middle">Gemini group pick</text><text class="mm" x="622" y="160" text-anchor="middle">weighs the top options</text><text class="mm" x="622" y="175" text-anchor="middle">and explains the trade-off</text>
+              <path class="ml" d="M460 151H496" marker-end="url(#msa)"/>
+            </svg>
+          </figure>
+
+          <h4>My part: the native Android app</h4>
+          <p>I built the Android version in Kotlin and Jetpack Compose with the same features as the web app: the two-person search, live group rooms, and a profile with Google sign-in.</p>
           <ul>
-            <li>Jetpack Compose screens for search, groups, rooms and profile, each with a ViewModel and a single <code>StateFlow</code>.</li>
-            <li>The official Firebase Android SDKs for auth and Firestore, with Google sign-in through Credential Manager, the current replacement for the deprecated sign-in client.</li>
-            <li>Firestore documents are read and written as plain maps with explicit mappers, so the Android app and the web app share one document shape without changing the database rules.</li>
+            <li><strong>Firebase:</strong> the official Android SDKs for sign-in and Firestore (the real-time database behind group rooms), with Google sign-in through Credential Manager, the current replacement for Google's deprecated sign-in client.</li>
+            <li><strong>One shared data format:</strong> Firestore documents are read and written as plain maps through explicit mapping functions, so the Android and web apps share exactly the same document shape without changing the database's security rules.</li>
           </ul>
-          <h4>Keeping location data on the phone</h4>
-          <p>Users can import their Google Timeline history to improve suggestions. I ported the processing to Kotlin so the raw file is parsed entirely on the device and only a small summary (visit counts and top places) is saved. The raw location history is never uploaded.</p>
+
+          <h4>Keeping location history on the phone</h4>
+          <p>Users can import their Google Timeline history to improve suggestions. That file is a detailed record of everywhere they've been, so I ported its processing to Kotlin: the raw file is parsed entirely on the phone, and only a small summary (visit counts and top places) is saved. The raw location history never leaves the device.</p>
         </div>
       </details>
     </div>
@@ -450,23 +516,68 @@
       <h3>Making a vision model fast on Arm</h3>
       <div class="subheading">Research internship, University of Manchester</div>
       <ul>
-        <li>Benchmarking MultiNex, a 44.6K-parameter CVPR 2026 model that brightens low-light photos, across PyTorch and ONNX Runtime on x86 and Arm.</li>
-        <li>Traced 80% of its PyTorch runtime on Apple Silicon to a memory layout forcing a slow convolution path, and fixed it with identical output.</li>
+        <li>Testing whether MultiNex, a CVPR 2026 model that brightens photos taken in the dark, can run on everyday laptops and phones, and how fast.</li>
+        <li>Traced 80% of its running time on an Apple M1 to how one layer arranged data in memory. A one-line fix made it up to 11× faster with the same output.</li>
       </ul>
 
       <details class="deep">
         <summary>Deep dive</summary>
         <div class="dive">
-          <p class="why-google"><strong>Relevant to:</strong> ML compilers and performance (XLA, operator fusion, memory layout), on-device AI.</p>
 
-          <h4>Tiny doesn't mean cheap</h4>
-          <p>MultiNex has only 44,620 parameters, but every layer works on the full-resolution image with 39 channels and never shrinks it. That's about 9 billion multiply-adds for one 400×600 photo, and a single 1080p feature map is 323 MB. On a 7 GB cloud machine it ran out of memory at 1080p. The parameter count says almost nothing about what it costs on a device.</p>
+          <h4>The question</h4>
+          <p>Photos taken in the dark come out grainy and nearly black. MultiNex is a neural network, published at CVPR 2026, that turns them into clear, bright images. The paper shows it works well on a powerful GPU. My job, supervised by Dr Tingting Mu, is to find out whether it can run on the devices people actually carry: a laptop CPU, and later a phone. My measurements feed into a PhD project that searches for model designs that fit on devices, so the numbers have to be trustworthy.</p>
+          <figure>
+            <svg viewBox="0 0 760 150" role="img" aria-labelledby="mx-q">
+              <title id="mx-q">A dark photo goes into MultiNex and a bright photo comes out. The study asks how long that takes on a laptop or phone, and how much memory it needs.</title>
+              <defs>
+                <linearGradient id="mxdark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1b1f2a"/><stop offset="1" stop-color="#3a3f4d"/></linearGradient>
+                <linearGradient id="mxlight" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#cfe0f7"/><stop offset="1" stop-color="#f7e7c4"/></linearGradient>
+                <marker id="mxa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#6C757D"/></marker>
+              </defs>
+              <style>.q1{font:13px "Open Sans",sans-serif;fill:#343A40}.q2{font:12px "Open Sans",sans-serif;fill:#868E96}</style>
+              <rect x="16" y="20" width="170" height="100" rx="6" fill="url(#mxdark)"/><text x="101" y="75" text-anchor="middle" style="font:13px 'Open Sans',sans-serif;fill:#aab">dark photo</text>
+              <path d="M194 70H272" stroke="#6C757D" stroke-width="1.5" marker-end="url(#mxa)"/>
+              <rect x="280" y="34" width="200" height="72" rx="6" fill="#fff" stroke="#2F5DA8" stroke-width="2"/><text class="q1" x="380" y="64" text-anchor="middle">MultiNex</text><text class="q2" x="380" y="84" text-anchor="middle">44,620 learned numbers</text>
+              <path d="M488 70H566" stroke="#6C757D" stroke-width="1.5" marker-end="url(#mxa)"/>
+              <rect x="574" y="20" width="170" height="100" rx="6" fill="url(#mxlight)"/><text class="q1" x="659" y="75" text-anchor="middle">bright photo</text>
+              <text class="q2" x="380" y="140" text-anchor="middle">My question: how long does this take on a laptop or phone, and how much memory does it need?</text>
+            </svg>
+          </figure>
 
-          <h4>A hypothesis that was only half right</h4>
-          <p>In ONNX Runtime the model was about twice as slow as PyTorch. Profiling showed layout transposes around every LayerNorm, so I rewrote LayerNorm to work on channels directly, with outputs matching to 2e-7. It cut ONNX Runtime from 2.94 s to 2.28 s, but it was still slower than PyTorch. The guess explained part of the gap, not all of it.</p>
+          <h4>How I measured</h4>
+          <p>I wrote a benchmarking tool and ran the model two ways: in <strong>PyTorch</strong>, the framework researchers build models in, and in <strong>ONNX Runtime</strong>, a lighter engine apps use to run a finished model. Each run used the official weights and its own fresh process, with one warm-up then five timed runs, reporting the middle value. Every run also checked that ONNX Runtime's output matched PyTorch's, and saved the hardware and library versions next to the number. All results here are from a MacBook Air M1 (an Arm chip), with a cloud x86 machine for comparison.</p>
 
-          <h4>The real cause turned up on a different machine</h4>
-          <p>On my Arm laptop the original model took 15.4 seconds per image in PyTorch, over ten times worse than the cloud machine. <code>torch.profiler</code> showed 80% of the time in <code>aten::_slow_conv2d_forward</code>, called 1,431 times for only 56 convolutions. LayerNorm was leaving its output in a channels-last layout, and with no oneDNN on macOS the next depthwise convolution fell back to a slow per-group path. A microbenchmark confirmed it: 8.4 ms in the normal layout against 355.6 ms in channels-last.</p>
+          <h4>Small model, big workload</h4>
+          <div class="stats">
+            <div><b>44,620</b><span>parameters. Tiny: phone vision models often have millions.</span></div>
+            <div><b>9.3 billion</b><span>multiply-adds to brighten one 400×600 photo.</span></div>
+            <div><b>323 MB</b><span>for just one of its intermediate images at 1080p.</span></div>
+          </div>
+          <p>Why so much work for so few parameters? Most vision models shrink the image early, so later layers have fewer pixels to process. MultiNex never does: every layer works on the full-size image with 39 values per pixel. So the cost grows with the number of pixels, and the parameter count says almost nothing about what it costs to run. On a 7 GB cloud machine it ran out of memory on a 1080p photo.</p>
+          <figure>
+            <svg viewBox="0 0 760 300" role="img" aria-labelledby="mx-l">
+              <title id="mx-l">Time per photo against resolution on an Apple M1, log scale. MultiNex: 272 ms at 256×256, 647 ms at 400×600, 2.5 s at 720p, 5.7 s at 1080p. The smaller MultiNex-Nano: 4.6 ms, 23 ms, 78 ms, 249 ms. Only Nano at 400×600 or smaller fits the 33 ms needed for 30 frames a second.</title>
+              <style>.g{stroke:#E9ECEF}.ax{font:11.5px "Open Sans",sans-serif;fill:#868E96}.vl{font:12px "Open Sans",sans-serif;fill:#343A40}</style>
+              <line class="g" x1="70" y1="20" x2="720" y2="20"/><line class="g" x1="70" y1="70" x2="720" y2="70"/><line class="g" x1="70" y1="120" x2="720" y2="120"/><line class="g" x1="70" y1="170" x2="720" y2="170"/><line x1="70" y1="220" x2="720" y2="220" stroke="#CED4DA"/>
+              <text class="ax" x="62" y="24" text-anchor="end">10 s</text><text class="ax" x="62" y="74" text-anchor="end">1 s</text><text class="ax" x="62" y="124" text-anchor="end">100 ms</text><text class="ax" x="62" y="174" text-anchor="end">10 ms</text><text class="ax" x="62" y="224" text-anchor="end">1 ms</text>
+              <line x1="70" y1="144" x2="720" y2="144" stroke="#B4532A" stroke-width="1.5" stroke-dasharray="6 4"/>
+              <text x="78" y="138" style="font:12px 'Open Sans',sans-serif;fill:#B4532A">33 ms: fast enough for 30 frames a second</text>
+              <polyline points="130,98.3 300,79.5 470,49.8 640,32.1" fill="none" stroke="#2F5DA8" stroke-width="2.5"/>
+              <g fill="#2F5DA8"><circle cx="130" cy="98.3" r="4"/><circle cx="300" cy="79.5" r="4"/><circle cx="470" cy="49.8" r="4"/><circle cx="640" cy="32.1" r="4"/></g>
+              <polyline points="130,186.9 300,151.9 470,125.4 640,100.2" fill="none" stroke="#E0A030" stroke-width="2.5"/>
+              <g fill="#E0A030"><circle cx="130" cy="186.9" r="4"/><circle cx="300" cy="151.9" r="4"/><circle cx="470" cy="125.4" r="4"/><circle cx="640" cy="100.2" r="4"/></g>
+              <text class="vl" x="130" y="88" text-anchor="middle">272 ms</text><text class="vl" x="300" y="69" text-anchor="middle">647 ms</text><text class="vl" x="470" y="40" text-anchor="middle">2.5 s</text><text class="vl" x="640" y="22" text-anchor="middle" dy="-2">5.7 s</text>
+              <text class="vl" x="130" y="206" text-anchor="middle">4.6 ms</text><text class="vl" x="300" y="171" text-anchor="middle">23 ms</text><text class="vl" x="470" y="117" text-anchor="middle" dx="34">78 ms</text><text class="vl" x="640" y="120" text-anchor="middle">249 ms</text>
+              <text class="ax" x="130" y="242" text-anchor="middle">256×256</text><text class="ax" x="300" y="242" text-anchor="middle">400×600</text><text class="ax" x="470" y="242" text-anchor="middle">720p</text><text class="ax" x="640" y="242" text-anchor="middle">1080p</text>
+              <rect x="150" y="268" width="14" height="4" fill="#2F5DA8"/><text class="ax" x="170" y="274">MultiNex</text>
+              <rect x="270" y="268" width="14" height="4" fill="#E0A030"/><text class="ax" x="290" y="274">MultiNex-Nano (smaller version, 696 parameters)</text>
+            </svg>
+            <figcaption>Time per photo on an Apple M1 CPU, fastest option measured (ONNX Runtime, after the fix below). Each step up the scale is 10× slower. Time grows in step with the number of pixels.</figcaption>
+          </figure>
+
+          <h4>The surprise: 15 seconds for one photo</h4>
+          <p>In PyTorch on the M1, the full model took <strong>15.4 seconds</strong> for a single 400×600 photo, more than ten times slower than on the cloud machine. A profiler, a tool that reports where time goes, showed 80% of it in one function, <code>aten::_slow_conv2d_forward</code>. That's PyTorch's slow backup routine for a convolution, the image filter most of the model is built from. It was being called 1,431 times when the model only has 56 convolutions.</p>
+          <p>The cause was how numbers were laid out in memory. An image with 39 values per pixel can be stored channel by channel, or pixel by pixel. Before each normalisation step (LayerNorm, 24 of them), the code switched to pixel-by-pixel order, then switched back. But switching back only relabelled the data; the numbers in memory stayed pixel by pixel. The next convolution, which on a Mac only has a fast routine for channel-by-channel order, fell back to the slow loop, once per channel.</p>
           <figure>
             <svg viewBox="0 0 760 170" role="img" aria-labelledby="mx-d">
               <title id="mx-d">The same numbers stored channel by channel take the fast convolution path; stored pixel by pixel they take the slow fallback.</title>
@@ -475,33 +586,57 @@
               <g fill="#2F5DA8"><rect x="16" y="32" width="26" height="22"/><rect x="44" y="32" width="26" height="22"/><rect x="72" y="32" width="26" height="22"/><rect x="100" y="32" width="26" height="22"/></g>
               <g fill="#7B9AD0"><rect x="132" y="32" width="26" height="22"/><rect x="160" y="32" width="26" height="22"/><rect x="188" y="32" width="26" height="22"/><rect x="216" y="32" width="26" height="22"/></g>
               <g fill="#BFD0EC"><rect x="248" y="32" width="26" height="22"/><rect x="276" y="32" width="26" height="22"/><rect x="304" y="32" width="26" height="22"/><rect x="332" y="32" width="26" height="22"/></g>
-              <text class="m2" x="16" y="88">Pixel by pixel (channels-last, what LayerNorm left behind)</text>
+              <text class="m2" x="16" y="88">Pixel by pixel (what LayerNorm left behind)</text>
               <g><rect x="16" y="98" width="26" height="22" fill="#2F5DA8"/><rect x="44" y="98" width="26" height="22" fill="#7B9AD0"/><rect x="72" y="98" width="26" height="22" fill="#BFD0EC"/><rect x="104" y="98" width="26" height="22" fill="#2F5DA8"/><rect x="132" y="98" width="26" height="22" fill="#7B9AD0"/><rect x="160" y="98" width="26" height="22" fill="#BFD0EC"/><rect x="192" y="98" width="26" height="22" fill="#2F5DA8"/><rect x="220" y="98" width="26" height="22" fill="#7B9AD0"/><rect x="248" y="98" width="26" height="22" fill="#BFD0EC"/><rect x="280" y="98" width="26" height="22" fill="#2F5DA8"/><rect x="308" y="98" width="26" height="22" fill="#7B9AD0"/><rect x="336" y="98" width="26" height="22" fill="#BFD0EC"/></g>
-              <rect x="420" y="28" width="320" height="32" rx="4" fill="#fff" stroke="#2F5DA8" stroke-width="2"/><text class="t2" x="580" y="49" text-anchor="middle">Depthwise conv, fast path: 8.4 ms</text>
-              <rect x="420" y="94" width="320" height="32" rx="4" fill="#fff" stroke="#B4532A" stroke-width="2"/><text class="t2" x="580" y="115" text-anchor="middle">Depthwise conv, slow fallback: 355.6 ms</text>
+              <rect x="420" y="28" width="320" height="32" rx="4" fill="#fff" stroke="#2F5DA8" stroke-width="2"/><text class="t2" x="580" y="49" text-anchor="middle">One convolution, fast path: 8.4 ms</text>
+              <rect x="420" y="94" width="320" height="32" rx="4" fill="#fff" stroke="#B4532A" stroke-width="2"/><text class="t2" x="580" y="115" text-anchor="middle">Same convolution, slow fallback: 355.6 ms</text>
               <path d="M368 43H416" stroke="#2F5DA8" stroke-width="2"/><path d="M368 109H416" stroke="#B4532A" stroke-width="2" stroke-dasharray="5 4"/>
-              <text class="m2" x="16" y="156">Each square is one number; the three shades are three channels. Same values, different order in memory.</text>
+              <text class="m2" x="16" y="156">Each square is one number; the three shades are three channels. Same values, different order in memory: 42× slower.</text>
             </svg>
           </figure>
-          <pre><code># Original LayerNorm: permute, normalise, permute back.
-# The result keeps channels-last strides.
-x = self.norm(x.permute(0, 2, 3, 1)).permute(0, 3, 1, 2)
 
-# Restoring a contiguous layout sends the next conv down the fast path.
-x = self.norm(x.permute(0, 2, 3, 1)).permute(0, 3, 1, 2).contiguous()</code></pre>
-          <p class="small">Simplified to show the idea. My full rewrite removes the permutes entirely.</p>
+          <h4>The fix: one line, same output</h4>
+          <p>Adding <code>.contiguous()</code>, which physically rearranges the numbers back into channel-by-channel order, sends every convolution down the fast path. I also wrote a version of LayerNorm that works on channels directly and never switches order at all. Both give the same output as the original to within 0.0000003.</p>
+          <pre><code>def forward(self, x):
+    x = self.norm(x.permute(0, 2, 3, 1))   # switch to pixel order, normalise
+    x = x.permute(0, 3, 1, 2)              # relabel back (memory unchanged)
+    return x.contiguous()                  # the fix: really rearrange it</code></pre>
+          <figure>
+            <svg viewBox="0 0 760 250" role="img" aria-labelledby="mx-f">
+              <title id="mx-f">Seconds per 400×600 photo on an Apple M1. PyTorch original 15.41 s; PyTorch with .contiguous() 1.85 s; PyTorch with the LayerNorm rewrite 1.39 s; ONNX Runtime original 1.10 s; ONNX Runtime with .contiguous() 1.08 s; ONNX Runtime with the rewrite 0.65 s.</title>
+              <style>.bl{font:12.5px "Open Sans",sans-serif;fill:#343A40}.bv{font:12.5px "Open Sans",sans-serif;fill:#343A40;font-weight:600}</style>
+              <text class="bl" x="220" y="31" text-anchor="end">PyTorch, original</text><rect x="230" y="16" width="440" height="22" fill="#ADB5BD"/><text class="bv" x="678" y="31">15.41 s</text>
+              <text class="bl" x="220" y="69" text-anchor="end">PyTorch + .contiguous()</text><rect x="230" y="54" width="52.8" height="22" fill="#2F5DA8"/><text class="bv" x="290" y="69">1.85 s</text>
+              <text class="bl" x="220" y="107" text-anchor="end">PyTorch, LayerNorm rewrite</text><rect x="230" y="92" width="39.7" height="22" fill="#2F5DA8"/><text class="bv" x="278" y="107">1.39 s</text>
+              <text class="bl" x="220" y="145" text-anchor="end">ONNX Runtime, original</text><rect x="230" y="130" width="31.4" height="22" fill="#ADB5BD"/><text class="bv" x="270" y="145">1.10 s</text>
+              <text class="bl" x="220" y="183" text-anchor="end">ONNX Runtime + .contiguous()</text><rect x="230" y="168" width="30.8" height="22" fill="#2F5DA8"/><text class="bv" x="269" y="183">1.08 s</text>
+              <text class="bl" x="220" y="221" text-anchor="end">ONNX Runtime, rewrite</text><rect x="230" y="206" width="18.6" height="22" fill="#E0A030"/><text class="bv" x="257" y="221">0.65 s</text>
+            </svg>
+            <figcaption>Seconds to brighten one 400×600 photo on an Apple M1 (lower is better). Grey: original code. The fastest option is 24× faster than where I started.</figcaption>
+          </figure>
+          <p>ONNX Runtime never hit the slow path, because it has its own convolution code. Its gain from the rewrite (1.7×) came from removing the reordering steps themselves, which were taking 68% of its time.</p>
+
+          <h4>The same change can help on one chip and hurt on another</h4>
           <div class="tablewrap"><table>
-            <thead><tr><th>One 400×600 image, Apple M1</th><th class="n">Original</th><th class="n">Fixed</th></tr></thead>
+            <thead><tr><th>One 400×600 photo</th><th class="n">Cloud x86 CPU</th><th class="n">Apple M1 (Arm)</th></tr></thead>
             <tbody>
-              <tr><td>PyTorch</td><td class="n">15.4 s</td><td class="n">1.39 s</td></tr>
-              <tr><td>ONNX Runtime</td><td class="n">1.10 s</td><td class="n">0.65 s</td></tr>
+              <tr><td>PyTorch, original</td><td class="n">1.3 s</td><td class="n">15.4 s</td></tr>
+              <tr><td>PyTorch, LayerNorm rewrite</td><td class="n">1.48 s (slower)</td><td class="n">1.39 s (11× faster)</td></tr>
+              <tr><td>ONNX Runtime, rewrite</td><td class="n">2.28 s</td><td class="n">0.65 s</td></tr>
+              <tr><td>Fastest option</td><td class="n">PyTorch, original</td><td class="n">ONNX Runtime, rewrite</td></tr>
             </tbody>
           </table></div>
-          <p class="small">Batch 1, FP32, median of 5 timed runs after a warm-up, each configuration in its own process.</p>
-          <p>The most useful result was that the same rewrite made PyTorch slightly slower on the x86 cloud machine and 11× faster on Arm. The best way to deploy a model depends on the hardware, which is why this project measures on real devices.</p>
+          <p>The likely reason: the x86 build of PyTorch includes a fast convolution library, oneDNN, and the macOS Arm build doesn't (I checked), though I haven't yet tested Linux on Arm to confirm. Either way, the best way to deploy this model flips depending on the chip. Counting parameters or multiply-adds would never have predicted that, which is the main finding so far: the PhD's search needs real measurements on real devices.</p>
 
-          <h4>Not trusting my own numbers</h4>
-          <p>The laptop has no fan, and runs straight after long PyTorch runs were up to 40% slower, so I reran them from a cool machine and added a cooldown option to the benchmark script. Two tools also disagreed on the multiply-add count (7.7 and 9.3 billion), so I now name the tool whenever I quote it. Next: Snapdragon phones, memory-limited PCs, image quality against the paper, and operator fusion.</p>
+          <h4>What I haven't proven yet</h4>
+          <ul>
+            <li><strong>Heat.</strong> The MacBook Air has no fan. Runs straight after long jobs were up to 40% slower (1.57 s against 1.10 s from cool), so I added a cool-down option and marked affected numbers. A full clean rerun is next.</li>
+            <li><strong>Memory.</strong> The cloud machine ran out at 1080p with 7 GB, but the M1 peaked at about 3.3 GB. macOS compresses memory, so this may understate it; I'll re-measure on Linux.</li>
+            <li><strong>Image quality.</strong> The fixes give the same numbers on test images, but I still need to score them on the standard low-light dataset (LOL) against the paper.</li>
+            <li><strong>Counting tools disagree.</strong> Two tools give 7.7 and 9.3 billion multiply-adds, so I name the tool whenever I quote one.</li>
+          </ul>
+          <p><strong>Next:</strong> memory-limited PCs, Snapdragon phones through LiteRT or ExecuTorch, and testing whether the model is limited by memory speed rather than arithmetic.</p>
+          <p class="small">All numbers: MacBook Air M1 CPU, batch 1, 32-bit floats, middle of 5 timed runs after a warm-up, each configuration in its own process. Preliminary until the clean rerun.</p>
         </div>
       </details>
     </div>
@@ -523,10 +658,10 @@ x = self.norm(x.permute(0, 2, 3, 1)).permute(0, 3, 1, 2).contiguous()</code></pr
       <details class="deep">
         <summary>Deep dive</summary>
         <div class="dive">
-          <p class="why-google"><strong>Relevant to:</strong> GPU and accelerator performance, Android graphics and compute, performance tooling.</p>
 
-          <h4>Why I built it</h4>
-          <p>I'd built a GPU project before but wanted to understand every line, so I started again from scratch to learn Vulkan properly. An N-body simulation, where every particle pulls on every other, is simple to describe and heavy to compute, so it's a good test of a GPU.</p>
+          <h4>What it is</h4>
+          <p>Vulkan is the low-level graphics and compute API used by Android, games and GPU drivers. Unlike higher-level tools it does almost nothing for you: you allocate GPU memory, record commands and synchronise everything yourself. I'd built a GPU project before but wanted to understand every line, so I started again from scratch. The workload is an N-body simulation, where every particle pulls on every other particle. That's simple to describe and heavy to compute (N particles means N × N force calculations every step), so it's a good test of a GPU.</p>
+          <p>The program runs headless (no window) and reports how long each stage of GPU work takes, then I used those numbers to find and remove two bottlenecks.</p>
 
           <h4>Measure first, then optimise</h4>
           <p>Before changing anything I made the numbers trustworthy. <code>vkCmdWriteTimestamp</code> at every stage boundary gives GPU time per stage, and every result is checked against a double-precision CPU reference, including particle counts that don't divide evenly into workgroups. Every test runs with the validation and synchronisation layers on and must finish with zero messages. A canary test deliberately leaves out a barrier to prove the checker catches it.</p>
@@ -546,13 +681,14 @@ x = self.norm(x.permute(0, 2, 3, 1)).permute(0, 3, 1, 2).contiguous()</code></pr
             <figcaption>Naive against tiled force kernel across particle counts, RTX 4090.</figcaption>
           </figure>
           <div class="tablewrap"><table>
-            <thead><tr><th>Particles</th><th class="n">Naive</th><th class="n">Tiled</th><th class="n">Speedup</th></tr></thead>
+            <thead><tr><th>Particles</th><th class="n">Naive force kernel</th><th class="n">Tiled</th><th class="n">Speedup</th></tr></thead>
             <tbody>
               <tr><td>2,048</td><td class="n">86.7 µs</td><td class="n">40.2 µs</td><td class="n">2.15×</td></tr>
               <tr><td>16,384</td><td class="n">715.7 µs</td><td class="n">313.9 µs</td><td class="n">2.28×</td></tr>
               <tr><td>32,768</td><td class="n">1,630.9 µs</td><td class="n">850.4 µs</td><td class="n">1.92×</td></tr>
             </tbody>
           </table></div>
+          <p class="small">GPU time for the force calculation alone, median of 3 runs. Including the rest of each step, the speed-up at 16,384 particles is 2.25×.</p>
           <p>On an Apple M1 through MoltenVK the same tiling gave only 1.17×. The M1's unified memory and large caches already soften the naive kernel's repeated reads, so there is less to save.</p>
         </div>
       </details>
@@ -575,7 +711,10 @@ x = self.norm(x.permute(0, 2, 3, 1)).permute(0, 3, 1, 2).contiguous()</code></pr
       <details class="deep">
         <summary>Deep dive</summary>
         <div class="dive">
-          <p class="why-google"><strong>Relevant to:</strong> Google Cloud storage and distributed infrastructure.</p>
+
+          <h4>What problem it solves</h4>
+          <p>If you store data on one server and it dies, the data is gone or unavailable. So real systems keep copies on several servers. The hard part is keeping the copies in agreement when servers crash, restart, or can't reach each other, without ever losing a write the system said was saved. Raft is the algorithm many production databases use for this: the servers elect a leader, the leader copies each write to the others, and a write only counts once a majority have saved it. With 5 servers, the store keeps working with any 2 of them down.</p>
+          <p>I implemented Raft from the paper in C++20, with a key-value store on top (<code>PUT</code>, <code>GET</code>, <code>DEL</code>) and a command-line client.</p>
 
           <h4>The design decision that made it testable</h4>
           <p>The consensus logic, <code>RaftCore</code>, reads no clock and touches no socket. Time and randomness come in as inputs, and it returns what to save, what to send and what to apply. That makes Raft fully deterministic, so a whole cluster can run in one process on a simulated network that drops, reorders and partitions messages from a seed. A separate driver thread does the real work: write to disk and fsync, send over TCP, then apply to the table.</p>
@@ -599,6 +738,15 @@ x = self.norm(x.permute(0, 2, 3, 1)).permute(0, 3, 1, 2).contiguous()</code></pr
 
           <h4>Breaking it on purpose</h4>
           <p>Raft is easy when nothing fails, so most of the work went into failures. The model checker runs random schedules of ticks, deliveries, crashes, restarts, partitions and heals against a simple map, and checks five safety properties after every step: one leader per term, matching logs, matching state machines, committed writes survive, and commit bounds. A failing seed prints a schedule I can replay. Separately, scripts start real node processes and <code>kill -9</code> them under load, then check every acknowledged write survived.</p>
+
+          <pre class="term"><code>$ ctest --test-dir build/rel
+...
+16/16 Test #16: t_bench_report ....... Passed  0.25 sec
+100% tests passed, 0 tests failed out of 16
+
+$ build/rel/raftkv-fuzz --seeds=1000 --steps=2000
+  ... 1000/1000 seeds, 0 failures
+fuzz done: 1000 seeds x2 sizes x 2000 steps, 0 failures</code></pre>
 
           <h4>Details that matter in production</h4>
           <p>Every term, vote and log entry is written and fsynced before anything is acknowledged, and a half-written record from a crash is detected by CRC and dropped on restart. Each write carries a client ID and sequence number, so a retried write is applied exactly once. Reads ask the leader to confirm it still holds a majority first, so a cut-off old leader can't return stale data.</p>
@@ -631,7 +779,8 @@ x = self.norm(x.permute(0, 2, 3, 1)).permute(0, 3, 1, 2).contiguous()</code></pr
       <details class="deep">
         <summary>Deep dive</summary>
         <div class="dive">
-          <p class="why-google"><strong>Relevant to:</strong> systems and infrastructure, low-latency C++.</p>
+          <h4>What it is</h4>
+          <p>A Formula One car sends thousands of sensor readings a second, and the pit wall needs them instantly. RaceCondition-Z simulates that: 20 cars on a track, each streaming telemetry 50 times a second, while other threads handle lap times, pit stops, penalties and race control. The point of the project is the plumbing between threads. Normally threads share data through a lock, and only one thread can hold it at a time, so they queue up waiting. Lock-free queues let them pass data without ever waiting on each other, using atomic CPU instructions instead. They're fast, but easy to get subtly wrong, so most of the work went into proving they're correct.</p>
           <figure>
             <img src="assets/f1-race.png" alt="Terminal output of a simulated race: standings, a car in the pits, a track-limits penalty, and the fastest lap." width="844" height="713">
             <figcaption>A live race: a car in the pits, a track-limits penalty, and the fastest lap claimed through a real cross-thread race.</figcaption>
@@ -645,6 +794,11 @@ x = self.norm(x.permute(0, 2, 3, 1)).permute(0, 3, 1, 2).contiguous()</code></pr
           <figure>
             <img src="assets/f1-benchmarks.png" alt="Benchmark output comparing each lock-free structure with a mutex-based baseline." width="784" height="629">
             <figcaption>Each lock-free structure against a mutex and deque on the same workload, -O3 on an Apple M1. Throughput varies between runs: this run shows 8.8× for the ring buffer, another gave 12×.</figcaption>
+          </figure>
+          <h4>Proving it's correct</h4>
+          <figure>
+            <img src="assets/f1-tests.png" alt="Terminal: CMake release build, all 6 CTest suites passing, then a ThreadSanitizer build of the tests and of the live simulator finishing a 51-lap race with 0 warnings." width="884" height="776" loading="lazy">
+            <figcaption>The full test run, then ThreadSanitizer (a tool that detects two threads touching the same memory unsafely) on the live simulator for a whole race, with zero warnings. Captured in July, when there were 54 tests; there are now 55.</figcaption>
           </figure>
           <p>The event queue is only 1.7× faster than a mutex, and I wanted to know why rather than hide it. Every push allocates a node, and that allocation costs the same with or without a lock, so the next step would be a node freelist or a bounded array queue. I also measured the cache-line padding on the ring buffer instead of assuming it helps: padded is 1.3× faster.</p>
         </div>
