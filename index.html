@@ -109,6 +109,11 @@
   .phones img { border-radius: 14px; box-shadow: 0 .3rem 1rem rgba(0,0,0,.12); }
   figure.phonevid video { display: block; margin: 0 auto; width: 100%; max-width: 280px; height: auto; border-radius: 16px; box-shadow: 0 .3rem 1rem rgba(0,0,0,.12); background: #F4F3EF; }
   figure.phonevid figcaption { max-width: 34rem; }
+  /* Phones: keep diagram labels readable; swipe sideways within the diagram instead of shrinking it. */
+  @media (max-width: 640px) {
+    .dive figure:has(> svg), .dive figure:has(> img[src$=".svg"]) { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .dive figure > svg, .dive figure > img[src$=".svg"] { min-width: 640px; }
+  }
   figure { margin: 1rem 0 1.25rem; }
   figure img, figure svg { display: block; max-width: 100%; height: auto; border: 1px solid var(--rule); border-radius: 4px; background: #fff; }
   figcaption { font-size: .85rem; color: var(--sub); margin-top: .45rem; }
