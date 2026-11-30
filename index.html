@@ -206,7 +206,7 @@
       <h3>Quants@UoM</h3>
       <div class="subheading">Quantitative Developer</div>
       <ul>
-        <li>Worked on ManEx, the society's simulated exchange for University of Manchester students: C++23 microservices for order matching, a bank that settles trades, and a gateway, connected over gRPC.</li>
+        <li>Worked on ManEx, the society's simulated exchange for University of Manchester students: C++ microservices for order matching, a bank that settles trades, and a gateway, connected over gRPC.</li>
         <li>Moved trade settlement in the bank off PostgreSQL and into memory: per-account locks over hash maps, with a background worker draining a lock-free queue to write audit records to the database asynchronously.</li>
         <li>Built a load-testing benchmark to measure the change. At 50 concurrent clients, median throughput rose 5.7× (688 to 3,924 requests a second), p99 latency fell from 144 ms to 31 ms, and PostgreSQL serialisation failures (0.9% of requests) disappeared.</li>
       </ul>
@@ -649,7 +649,7 @@
   <div class="resume-item" id="vulkan">
     <div class="resume-content">
       <h3>Vulkan GPU Compute Profiler</h3>
-      <div class="subheading">C++17, Vulkan, GLSL</div>
+      <div class="subheading">C++, Vulkan, GLSL</div>
       <ul>
         <li>A headless Vulkan N-body simulation that times every stage of GPU work with timestamp queries.</li>
         <li>Found a fixed per-step submit cost and batched it away: 1.42× faster at 2,048 particles, bit-identical results.</li>
@@ -702,7 +702,7 @@
   <div class="resume-item" id="raftkv">
     <div class="resume-content">
       <h3>RaftKV</h3>
-      <div class="subheading">Distributed key-value store · C++20</div>
+      <div class="subheading">Distributed key-value store · C++</div>
       <ul>
         <li>A replicated key-value store that keeps 5 servers in agreement using the Raft consensus algorithm.</li>
         <li>About 1,900 writes per second from 200 clients; recovers from a leader crash in a median 520 ms with zero committed writes lost.</li>
@@ -716,7 +716,7 @@
 
           <h4>What problem it solves</h4>
           <p>If you store data on one server and it dies, the data is gone or unavailable. So real systems keep copies on several servers. The hard part is keeping the copies in agreement when servers crash, restart, or can't reach each other, without ever losing a write the system said was saved. Raft is the algorithm many production databases use for this: the servers elect a leader, the leader copies each write to the others, and a write only counts once a majority have saved it. With 5 servers, the store keeps working with any 2 of them down.</p>
-          <p>I implemented Raft from the paper in C++20, with a key-value store on top (<code>PUT</code>, <code>GET</code>, <code>DEL</code>) and a command-line client.</p>
+          <p>I implemented Raft from the paper in C++, with a key-value store on top (<code>PUT</code>, <code>GET</code>, <code>DEL</code>) and a command-line client.</p>
 
           <h4>The design decision that made it testable</h4>
           <p>The consensus logic, <code>RaftCore</code>, reads no clock and touches no socket. Time and randomness come in as inputs, and it returns what to save, what to send and what to apply. That makes Raft fully deterministic, so a whole cluster can run in one process on a simulated network that drops, reorders and partitions messages from a seed. A separate driver thread does the real work: write to disk and fsync, send over TCP, then apply to the table.</p>
@@ -770,7 +770,7 @@ fuzz done: 1000 seeds x2 sizes x 2000 steps, 0 failures</code></pre>
   <div class="resume-item" id="racecondition">
     <div class="resume-content">
       <h3>RaceCondition-Z</h3>
-      <div class="subheading">Multithreaded F1 telemetry simulator · C++23</div>
+      <div class="subheading">Multithreaded F1 telemetry simulator · C++</div>
       <ul>
         <li>20 simulated cars streaming telemetry at 50 Hz across five threads, coordinated by lock-free queues.</li>
         <li>Lock-free ring buffer at about 28 million operations a second, 12× faster than a mutex on the same workload.</li>
