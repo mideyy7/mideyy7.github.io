@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ayomide Ojediran</title>
 <meta name="author" content="Ayomide Ojediran">
-<meta name="description" content="Ayomide Ojediran: Android, on-device ML and C++ systems projects, with deep dives into how each one works and how it was measured.">
+<meta name="description" content="Ayomide Ojediran: Android, on-device ML and C++ systems projects, with write-ups of how each one works and how it was measured.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&family=Open+Sans:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -221,7 +221,7 @@
       <ul>
         <li>Benchmarking MultiNex, a CVPR 2026 model that brightens low-light photos, for deployment on laptops and Arm devices, with Dr Tingting Mu.</li>
         <li>Traced 80% of its PyTorch runtime on Apple Silicon to a memory layout that forced convolutions onto a slow fallback path.</li>
-        <li>Found a numerically equivalent fix: up to 11× faster in PyTorch and 1.7× faster in ONNX Runtime. <a href="#research">Deep dive below</a>.</li>
+        <li>Found a numerically equivalent fix: up to 11× faster in PyTorch and 1.7× faster in ONNX Runtime. <a href="#research">Write-up below</a>.</li>
       </ul>
     </div>
     <div class="resume-date">Oct 2026 – Present</div>
@@ -309,7 +309,7 @@
       <p class="links"><a href="https://retrieve-cs9.pages.dev/">Website</a><a href="https://github.com/mideyy7/retrieve">GitHub</a></p>
 
       <details class="deep">
-        <summary>Deep dive</summary>
+        <summary>Write-up</summary>
         <div class="dive">
 
           <figure>
@@ -391,19 +391,24 @@
       <h3>DevCore</h3>
       <div class="subheading">Best Workflow Innovation, Google Developer Group AI Hackathon</div>
       <ul>
-        <li>Led a team of four building an agentic system that turns a plain-English task into a reviewed GitHub pull request, with a plan-first approval gate and separate generator and reviewer agents.</li>
+        <li>Led a team of four building an agentic system that turns a plain-English task into reviewed code on a GitHub branch, ready to open as a pull request, with a plan-first approval gate and separate generator and reviewer agents.</li>
         <li>Later built its native Android client in Kotlin and Jetpack Compose, with the same features as the web dashboard, including a live view of the agents working.</li>
       </ul>
       <p class="links"><a href="https://github.com/mideyy7/GDG-Hackathon">GitHub</a></p>
 
       <details class="deep">
-        <summary>Deep dive</summary>
+        <summary>Write-up</summary>
         <div class="dive">
+          <figure class="phonevid">
+            <video controls muted playsinline preload="none" poster="assets/devcore-android-demo-poster.jpg" width="720" height="1600">
+              <source src="assets/devcore-android-demo.mp4" type="video/mp4">
+            </video>
+          </figure>
           <h4>What it does</h4>
-          <p>Most AI coding tools write code and stop there. In a real team a change also needs a plan, a review, a check for security problems, and a pull request (a proposed change to a codebase that a person reviews before it's merged). DevCore does all of that. You describe a task in plain English, such as "add rate limiting to the login endpoint", and get back a reviewed pull request on GitHub. You can use it from a web dashboard, the Android app, Telegram or WhatsApp.</p>
+          <p>Most AI coding tools write code and stop there. In a real team a change also needs a plan, a review, a check for security problems, and a branch a person can open as a pull request (a proposed change they review before it's merged). DevCore does all of that. You describe a task in plain English, such as "add rate limiting to the login endpoint", and get back reviewed code on a new GitHub branch, linked to an issue, ready for a pull request. You can use it from a web dashboard, the Android app, Telegram or WhatsApp.</p>
           <figure>
             <svg viewBox="0 0 760 250" role="img" aria-labelledby="dc-f">
-              <title id="dc-f">DevCore's flow: a plain-English task becomes a plan; a person approves, rejects or refines it; a generator agent writes code and a reviewer agent checks it, for up to three rounds; a security review runs; then a branch and pull request are opened on GitHub.</title>
+              <title id="dc-f">DevCore's flow: a plain-English task becomes a plan; a person approves, rejects or refines it; a generator agent writes code and a reviewer agent checks it, for up to three rounds; a security review runs; then the code is pushed to a new branch on GitHub, ready for a pull request.</title>
               <defs><marker id="dca" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#6C757D"/></marker></defs>
               <style>.db{fill:#fff;stroke:#CED4DA;stroke-width:1.5}.dk{stroke:#2F5DA8;stroke-width:2}.dh{fill:#F8F9FA;stroke:#E0A030;stroke-width:2}.dt{font:13px "Open Sans",sans-serif;fill:#343A40}.dm{font:11.5px "Open Sans",sans-serif;fill:#868E96}.dn{font:700 12px "Open Sans",sans-serif;fill:#2F5DA8}.dl{stroke:#6C757D;stroke-width:1.5;fill:none}</style>
               <rect class="db" x="16" y="20" width="220" height="64" rx="6"/><text class="dn" x="30" y="42">1</text><text class="dt" x="46" y="42">Task in plain English</text><text class="dm" x="46" y="62">web, Android, Telegram</text><text class="dm" x="46" y="76">or WhatsApp</text>
@@ -414,7 +419,7 @@
               <rect class="db dk" x="16" y="140" width="220" height="64" rx="6"/><text class="dn" x="30" y="162">4</text><text class="dt" x="46" y="162">Generator writes code</text><text class="dt" x="46" y="182">Reviewer checks it</text><text class="dm" x="46" y="198">up to 3 rounds of feedback</text>
               <text x="214" y="180" text-anchor="middle" style="font:22px 'Open Sans',sans-serif;fill:#2F5DA8">&#x21BB;</text>
               <rect class="db" x="270" y="140" width="220" height="64" rx="6"/><text class="dn" x="284" y="162">5</text><text class="dt" x="300" y="162">Security review</text><text class="dm" x="300" y="182">can block risky code</text><text class="dm" x="300" y="196">before anything is pushed</text>
-              <rect class="db" x="524" y="140" width="220" height="64" rx="6"/><text class="dn" x="538" y="162">6</text><text class="dt" x="554" y="162">Branch + pull request</text><text class="dm" x="554" y="182">on GitHub, for a person</text><text class="dm" x="554" y="196">to review and merge</text>
+              <rect class="db" x="524" y="140" width="220" height="64" rx="6"/><text class="dn" x="538" y="162">6</text><text class="dt" x="554" y="162">Pushed to a branch</text><text class="dm" x="554" y="182">on GitHub, ready for a person</text><text class="dm" x="554" y="196">to open as a pull request</text>
               <path class="dl" d="M236 172H266" marker-end="url(#dca)"/><path class="dl" d="M490 172H520" marker-end="url(#dca)"/>
               <text class="dm" x="16" y="236">A live "agent terminal" streams every step to the dashboard and the Android app as it happens.</text>
             </svg>
@@ -423,12 +428,6 @@
 
           <h4>My follow-up: a native Android app</h4>
           <p>After the hackathon I built an Android client in Kotlin and Jetpack Compose that does everything the web dashboard does: GitHub sign-in, choosing a repository, submitting tasks, approving or refining plans, run history, and the live agent terminal. It talks to the same backend, which I didn't change. It's 34 Kotlin source files and about 2,900 lines, with 58 tests.</p>
-          <div class="phones one">
-            <figure>
-              <img src="assets/devcore-android-signin.jpg" alt="DevCore Android app sign-in screen: Mission Control, Connect your workspace, with a Connect GitHub button and the server address it talks to." width="540" height="1125" loading="lazy">
-              <figcaption>The app's sign-in screen, built from the repository and run on an Android 14 emulator.</figcaption>
-            </figure>
-          </div>
           <ul>
             <li><strong>Structure:</strong> each screen has one ViewModel holding all of its state in a single <code>StateFlow</code>, so the screen just draws whatever the current state is.</li>
             <li><strong>Networking:</strong> Retrofit, OkHttp and kotlinx.serialization. The live terminal uses server-sent events (a connection the server keeps open to push updates), through OkHttp, because Android has no browser <code>EventSource</code>.</li>
@@ -456,7 +455,7 @@
       <p class="links"><a href="https://meetspot--meetspot-production.us-east4.hosted.app/">Live web app</a><a href="https://github.com/mideyy7/MeetSpot">GitHub</a></p>
 
       <details class="deep">
-        <summary>Deep dive</summary>
+        <summary>Write-up</summary>
         <div class="dive">
           <figure class="phonevid">
             <video controls muted playsinline preload="none" poster="assets/meetspot-android-demo-poster.jpg" width="720" height="1600">
@@ -521,7 +520,7 @@
       </ul>
 
       <details class="deep">
-        <summary>Deep dive</summary>
+        <summary>Write-up</summary>
         <div class="dive">
 
           <h4>The question</h4>
@@ -656,7 +655,7 @@
       <p class="links"><a href="https://github.com/mideyy7/vulkan-profiler">GitHub</a></p>
 
       <details class="deep">
-        <summary>Deep dive</summary>
+        <summary>Write-up</summary>
         <div class="dive">
 
           <h4>What it is</h4>
@@ -709,7 +708,7 @@
       <p class="links"><a href="https://github.com/mideyy7/raftkv">GitHub</a></p>
 
       <details class="deep">
-        <summary>Deep dive</summary>
+        <summary>Write-up</summary>
         <div class="dive">
 
           <h4>What problem it solves</h4>
@@ -777,7 +776,7 @@ fuzz done: 1000 seeds x2 sizes x 2000 steps, 0 failures</code></pre>
       <p class="links"><a href="https://github.com/mideyy7/Formula-One-Telemetry-Simulator">GitHub</a></p>
 
       <details class="deep">
-        <summary>Deep dive</summary>
+        <summary>Write-up</summary>
         <div class="dive">
           <h4>What it is</h4>
           <p>A Formula One car sends thousands of sensor readings a second, and the pit wall needs them instantly. RaceCondition-Z simulates that: 20 cars on a track, each streaming telemetry 50 times a second, while other threads handle lap times, pit stops, penalties and race control. The point of the project is the plumbing between threads. Normally threads share data through a lock, and only one thread can hold it at a time, so they queue up waiting. Lock-free queues let them pass data without ever waiting on each other, using atomic CPU instructions instead. They're fast, but easy to get subtly wrong, so most of the work went into proving they're correct.</p>
