@@ -188,6 +188,19 @@
 
   <div class="resume-item">
     <div class="resume-content">
+      <h3>Quants@UoM</h3>
+      <div class="subheading">Quantitative Developer</div>
+      <ul>
+        <li>Worked on ManEx, the society's simulated exchange for University of Manchester students: C++23 microservices for order matching, a bank that settles trades, and a gateway, connected over gRPC.</li>
+        <li>Moved trade settlement in the bank off PostgreSQL and into memory: per-account locks over hash maps, with a background worker draining a lock-free queue to write audit records to the database asynchronously.</li>
+        <li>Built a load-testing benchmark to measure the change. At 50 concurrent clients, median throughput rose 5.7× (688 to 3,924 requests a second), p99 latency fell from 144 ms to 31 ms, and PostgreSQL serialisation failures (0.9% of requests) disappeared.</li>
+      </ul>
+    </div>
+    <div class="resume-date">Mar – Oct 2026</div>
+  </div>
+
+  <div class="resume-item">
+    <div class="resume-content">
       <h3>University of Manchester</h3>
       <div class="subheading">Student Research Intern</div>
       <ul>
@@ -205,6 +218,7 @@
       <div class="subheading">Technical Expert</div>
       <ul>
         <li>Lead workshops for 30+ students on Google technologies: Android, Google Cloud, Firebase and Gemini.</li>
+        <li>Lead workshops on data structures and algorithms, and organise LeetCode competitions among members.</li>
       </ul>
     </div>
     <div class="resume-date">Sep 2026 – Present</div>
