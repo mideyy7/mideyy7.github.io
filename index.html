@@ -224,9 +224,11 @@
       <h3>University of Manchester</h3>
       <div class="subheading">Student Research Intern</div>
       <ul>
-        <li>Benchmarking MultiNex, a CVPR 2026 model that brightens low-light photos, for deployment on laptops and Arm devices, with Dr Tingting Mu.</li>
-        <li>Traced 80% of its PyTorch runtime on Apple Silicon to a memory layout that forced convolutions onto a slow fallback path.</li>
-        <li>Found a numerically equivalent fix: up to 11× faster in PyTorch and 1.7× faster in ONNX Runtime. <a href="#research">Write-up below</a>.</li>
+        <li>Built a hardware-in-the-loop pipeline that tunes any PyTorch model's graph, precision, runtime and threads on real Android devices. Four models (image enhancement and classification) ran through it with no per-model code changes.</li>
+        <li>Deployed MultiNex (CVPR 2026) to Android via LiteRT and ONNX Runtime, profiling every operation on-device over adb. Found and fixed three GPU-delegate bugs that silently corrupted output, using mathematically equivalent graph rewrites.</li>
+        <li>Pipeline configurations ran up to 6.9× faster than default deployment with no quality loss (under 0.1 dB PSNR). At 1080p, the default deployment ran out of memory and rebooted the device, while the pipeline's configuration ran.</li>
+        <li>LLM-guided search reached 95% of the grid-search optimum with about 40% fewer device runs than Bayesian optimisation across 4 models (p = 0.002). Ablation studies caught and removed a design flaw that had made the LLM look better than it was.</li>
+        <li>Traced over 60% of PyTorch runtime to a layout-forced slow convolution path; an equivalent rewrite gave up to 8.7× speedup. <a href="#research">Write-up below</a>.</li>
       </ul>
     </div>
     <div class="resume-date">Oct 2026 – Present</div>
