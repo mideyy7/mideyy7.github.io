@@ -526,7 +526,7 @@
       <div class="subheading">Research internship, University of Manchester</div>
       <ul>
         <li>Testing whether MultiNex, a CVPR 2026 model that brightens photos taken in the dark, can run on everyday laptops and phones, and how fast.</li>
-        <li>Traced 80% of its running time on an Apple M1 to how one layer arranged data in memory. A one-line fix made it up to 11× faster with the same output.</li>
+        <li>Traced over 60% of its PyTorch running time on an Apple M1 to how one layer arranged data in memory. An equivalent rewrite made it up to 8.7× faster with the same output.</li>
       </ul>
 
       <details class="deep">
@@ -585,7 +585,7 @@
           </figure>
 
           <h4>The surprise: 15 seconds for one photo</h4>
-          <p>In PyTorch on the M1, the full model took <strong>15.4 seconds</strong> for a single 400×600 photo, more than ten times slower than on the cloud machine. A profiler, a tool that reports where time goes, showed 80% of it in one function, <code>aten::_slow_conv2d_forward</code>. That's PyTorch's slow backup routine for a convolution, the image filter most of the model is built from. It was being called 1,431 times when the model only has 56 convolutions.</p>
+          <p>In PyTorch on the M1, the full model took <strong>9.2 seconds</strong> for a single 400×600 photo, about seven times slower than on the cloud machine. A profiler, a tool that reports where time goes, showed over 60% of it in one function, <code>aten::_slow_conv2d_forward</code>. That's PyTorch's slow backup routine for a convolution, the image filter most of the model is built from. It was being called 1,431 times when the model only has 56 convolutions. With the copying and joining of data it triggered, this one problem took 93% of the time.</p>
           <p>The cause was how numbers were laid out in memory. An image with 39 values per pixel can be stored channel by channel, or pixel by pixel. Before each normalisation step (LayerNorm, 24 of them), the code switched to pixel-by-pixel order, then switched back. But switching back only relabelled the data; the numbers in memory stayed pixel by pixel. The next convolution, which on a Mac only has a fast routine for channel-by-channel order, fell back to the slow loop, once per channel.</p>
           <figure>
             <svg viewBox="0 0 760 170" role="img" aria-labelledby="mx-d">
@@ -612,16 +612,16 @@
     return x.contiguous()                  # the fix: really rearrange it</code></pre>
           <figure>
             <svg viewBox="0 0 760 250" role="img" aria-labelledby="mx-f">
-              <title id="mx-f">Seconds per 400×600 photo on an Apple M1. PyTorch original 15.41 s; PyTorch with .contiguous() 1.85 s; PyTorch with the LayerNorm rewrite 1.39 s; ONNX Runtime original 1.10 s; ONNX Runtime with .contiguous() 1.08 s; ONNX Runtime with the rewrite 0.65 s.</title>
+              <title id="mx-f">Seconds per 400×600 photo on an Apple M1. PyTorch original 9.23 s; PyTorch with .contiguous() 1.29 s; PyTorch with the LayerNorm rewrite 1.06 s (December rerun); ONNX Runtime original 1.10 s; ONNX Runtime with .contiguous() 1.08 s; ONNX Runtime with the rewrite 0.65 s.</title>
               <style>.bl{font:12.5px "Open Sans",sans-serif;fill:#343A40}.bv{font:12.5px "Open Sans",sans-serif;fill:#343A40;font-weight:600}</style>
-              <text class="bl" x="220" y="31" text-anchor="end">PyTorch, original</text><rect x="230" y="16" width="440" height="22" fill="#ADB5BD"/><text class="bv" x="678" y="31">15.41 s</text>
-              <text class="bl" x="220" y="69" text-anchor="end">PyTorch + .contiguous()</text><rect x="230" y="54" width="52.8" height="22" fill="#2F5DA8"/><text class="bv" x="290" y="69">1.85 s</text>
-              <text class="bl" x="220" y="107" text-anchor="end">PyTorch, LayerNorm rewrite</text><rect x="230" y="92" width="39.7" height="22" fill="#2F5DA8"/><text class="bv" x="278" y="107">1.39 s</text>
-              <text class="bl" x="220" y="145" text-anchor="end">ONNX Runtime, original</text><rect x="230" y="130" width="31.4" height="22" fill="#ADB5BD"/><text class="bv" x="270" y="145">1.10 s</text>
-              <text class="bl" x="220" y="183" text-anchor="end">ONNX Runtime + .contiguous()</text><rect x="230" y="168" width="30.8" height="22" fill="#2F5DA8"/><text class="bv" x="269" y="183">1.08 s</text>
-              <text class="bl" x="220" y="221" text-anchor="end">ONNX Runtime, rewrite</text><rect x="230" y="206" width="18.6" height="22" fill="#E0A030"/><text class="bv" x="257" y="221">0.65 s</text>
+              <text class="bl" x="220" y="31" text-anchor="end">PyTorch, original</text><rect x="230" y="16" width="440" height="22" fill="#ADB5BD"/><text class="bv" x="678" y="31">9.23 s</text>
+              <text class="bl" x="220" y="69" text-anchor="end">PyTorch + .contiguous()</text><rect x="230" y="54" width="61.5" height="22" fill="#2F5DA8"/><text class="bv" x="299" y="69">1.29 s</text>
+              <text class="bl" x="220" y="107" text-anchor="end">PyTorch, LayerNorm rewrite</text><rect x="230" y="92" width="50.5" height="22" fill="#2F5DA8"/><text class="bv" x="288" y="107">1.06 s</text>
+              <text class="bl" x="220" y="145" text-anchor="end">ONNX Runtime, original</text><rect x="230" y="130" width="52.4" height="22" fill="#ADB5BD"/><text class="bv" x="290" y="145">1.10 s</text>
+              <text class="bl" x="220" y="183" text-anchor="end">ONNX Runtime + .contiguous()</text><rect x="230" y="168" width="51.5" height="22" fill="#2F5DA8"/><text class="bv" x="289" y="183">1.08 s</text>
+              <text class="bl" x="220" y="221" text-anchor="end">ONNX Runtime, rewrite</text><rect x="230" y="206" width="31.0" height="22" fill="#E0A030"/><text class="bv" x="269" y="221">0.65 s</text>
             </svg>
-            <figcaption>Seconds to brighten one 400×600 photo on an Apple M1 (lower is better). Grey: original code. The fastest option is 24× faster than where I started.</figcaption>
+            <figcaption>Seconds to brighten one 400×600 photo on an Apple M1 (lower is better). Grey: original code. PyTorch bars are from a clean December rerun; ONNX Runtime bars are from November. The fastest option is about 14× faster than where I started.</figcaption>
           </figure>
           <p>ONNX Runtime never hit the slow path, because it has its own convolution code. Its gain from the rewrite (1.7×) came from removing the reordering steps themselves, which were taking 68% of its time.</p>
 
@@ -629,8 +629,8 @@
           <div class="tablewrap"><table>
             <thead><tr><th>One 400×600 photo</th><th class="n">Cloud x86 CPU</th><th class="n">Apple M1 (Arm)</th></tr></thead>
             <tbody>
-              <tr><td>PyTorch, original</td><td class="n">1.3 s</td><td class="n">15.4 s</td></tr>
-              <tr><td>PyTorch, LayerNorm rewrite</td><td class="n">1.48 s (slower)</td><td class="n">1.39 s (11× faster)</td></tr>
+              <tr><td>PyTorch, original</td><td class="n">1.3 s</td><td class="n">9.2 s</td></tr>
+              <tr><td>PyTorch, LayerNorm rewrite</td><td class="n">1.48 s (slower)</td><td class="n">1.06 s (8.7× faster)</td></tr>
               <tr><td>ONNX Runtime, rewrite</td><td class="n">2.28 s</td><td class="n">0.65 s</td></tr>
               <tr><td>Fastest option</td><td class="n">PyTorch, original</td><td class="n">ONNX Runtime, rewrite</td></tr>
             </tbody>
@@ -639,13 +639,13 @@
 
           <h4>What I haven't proven yet</h4>
           <ul>
-            <li><strong>Heat.</strong> The MacBook Air has no fan. Runs straight after long jobs were up to 40% slower (1.57 s against 1.10 s from cool), so I added a cool-down option and marked affected numbers. A full clean rerun is next.</li>
+            <li><strong>Heat.</strong> The MacBook Air has no fan. Runs straight after long jobs were up to 40% slower (1.57 s against 1.10 s from cool), so I added a cool-down option and reran the PyTorch numbers cleanly in December. Those are the ones shown here; the ONNX Runtime and cloud numbers are still from November.</li>
             <li><strong>Memory.</strong> The cloud machine ran out at 1080p with 7 GB, but the M1 peaked at about 3.3 GB. macOS compresses memory, so this may understate it; I'll re-measure on Linux.</li>
             <li><strong>Image quality.</strong> The fixes give the same numbers on test images, but I still need to score them on the standard low-light dataset (LOL) against the paper.</li>
             <li><strong>Counting tools disagree.</strong> Two tools give 7.7 and 9.3 billion multiply-adds, so I name the tool whenever I quote one.</li>
           </ul>
           <p><strong>Next:</strong> memory-limited PCs, Snapdragon phones through LiteRT or ExecuTorch, and testing whether the model is limited by memory speed rather than arithmetic.</p>
-          <p class="small">All numbers: MacBook Air M1 CPU, batch 1, 32-bit floats, middle of 5 timed runs after a warm-up, each configuration in its own process. Preliminary until the clean rerun.</p>
+          <p class="small">All numbers: MacBook Air M1 CPU unless stated, batch 1, 32-bit floats, PyTorch on 4 threads, middle of at least 5 timed runs after a warm-up, each configuration in its own process. PyTorch numbers from a clean December rerun; ONNX Runtime and cloud numbers from November.</p>
         </div>
       </details>
     </div>
