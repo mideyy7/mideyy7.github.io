@@ -228,7 +228,7 @@
         <li>Deployed MultiNex (CVPR 2026) to Android via LiteRT and ONNX Runtime, profiling every operation on-device over adb. Found and fixed three GPU-delegate bugs that silently corrupted output, using mathematically equivalent graph rewrites.</li>
         <li>Pipeline configurations ran up to 6.9× faster than default deployment with no quality loss (under 0.1 dB PSNR). At 1080p, the default deployment ran out of memory and rebooted the device, while the pipeline's configuration ran.</li>
         <li>LLM-guided search reached 95% of the grid-search optimum with about 40% fewer device runs than Bayesian optimisation across 4 models (p = 0.002). Ablation studies caught and removed a design flaw that had made the LLM look better than it was.</li>
-        <li>Traced over 60% of PyTorch runtime to a layout-forced slow convolution path; an equivalent rewrite gave up to 8.7× speedup. <a href="#research">Write-up below</a>.</li>
+        <li>Traced over 60% of PyTorch runtime to a layout-forced slow convolution path; an equivalent rewrite gave up to 8.7× speedup.</li>
       </ul>
     </div>
     <div class="resume-date">Oct 2026 – Present</div>
@@ -519,138 +519,6 @@
     </div>
     <div class="resume-date">In progress</div>
   </div>
-  <!-- RESEARCH -->
-  <div class="resume-item" id="research">
-    <div class="resume-content">
-      <h3>Making a vision model fast on Arm</h3>
-      <div class="subheading">Research internship, University of Manchester</div>
-      <ul>
-        <li>Testing whether MultiNex, a CVPR 2026 model that brightens photos taken in the dark, can run on everyday laptops and phones, and how fast.</li>
-        <li>Traced over 60% of its PyTorch running time on an Apple M1 to how one layer arranged data in memory. An equivalent rewrite made it up to 8.7× faster with the same output.</li>
-      </ul>
-
-      <details class="deep">
-        <summary>Write-up</summary>
-        <div class="dive">
-
-          <h4>The question</h4>
-          <p>Photos taken in the dark come out grainy and nearly black. MultiNex is a neural network, published at CVPR 2026, that turns them into clear, bright images. The paper shows it works well on a powerful GPU. My job, supervised by Dr Tingting Mu, is to find out whether it can run on the devices people actually carry: a laptop CPU, and later a phone. My measurements feed into a PhD project that searches for model designs that fit on devices, so the numbers have to be trustworthy.</p>
-          <figure>
-            <svg viewBox="0 0 760 150" role="img" aria-labelledby="mx-q">
-              <title id="mx-q">A dark photo goes into MultiNex and a bright photo comes out. The study asks how long that takes on a laptop or phone, and how much memory it needs.</title>
-              <defs>
-                <linearGradient id="mxdark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1b1f2a"/><stop offset="1" stop-color="#3a3f4d"/></linearGradient>
-                <linearGradient id="mxlight" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#cfe0f7"/><stop offset="1" stop-color="#f7e7c4"/></linearGradient>
-                <marker id="mxa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#6C757D"/></marker>
-              </defs>
-              <style>.q1{font:13px "Open Sans",sans-serif;fill:#343A40}.q2{font:12px "Open Sans",sans-serif;fill:#868E96}</style>
-              <rect x="16" y="20" width="170" height="100" rx="6" fill="url(#mxdark)"/><text x="101" y="75" text-anchor="middle" style="font:13px 'Open Sans',sans-serif;fill:#aab">dark photo</text>
-              <path d="M194 70H272" stroke="#6C757D" stroke-width="1.5" marker-end="url(#mxa)"/>
-              <rect x="280" y="34" width="200" height="72" rx="6" fill="#fff" stroke="#2F5DA8" stroke-width="2"/><text class="q1" x="380" y="64" text-anchor="middle">MultiNex</text><text class="q2" x="380" y="84" text-anchor="middle">44,620 learned numbers</text>
-              <path d="M488 70H566" stroke="#6C757D" stroke-width="1.5" marker-end="url(#mxa)"/>
-              <rect x="574" y="20" width="170" height="100" rx="6" fill="url(#mxlight)"/><text class="q1" x="659" y="75" text-anchor="middle">bright photo</text>
-              <text class="q2" x="380" y="140" text-anchor="middle">My question: how long does this take on a laptop or phone, and how much memory does it need?</text>
-            </svg>
-          </figure>
-
-          <h4>How I measured</h4>
-          <p>I wrote a benchmarking tool and ran the model two ways: in <strong>PyTorch</strong>, the framework researchers build models in, and in <strong>ONNX Runtime</strong>, a lighter engine apps use to run a finished model. Each run used the official weights and its own fresh process, with one warm-up then five timed runs, reporting the middle value. Every run also checked that ONNX Runtime's output matched PyTorch's, and saved the hardware and library versions next to the number. All results here are from a MacBook Air M1 (an Arm chip), with a cloud x86 machine for comparison.</p>
-
-          <h4>Small model, big workload</h4>
-          <div class="stats">
-            <div><b>44,620</b><span>parameters. Tiny: phone vision models often have millions.</span></div>
-            <div><b>9.3 billion</b><span>multiply-adds to brighten one 400×600 photo.</span></div>
-            <div><b>323 MB</b><span>for just one of its intermediate images at 1080p.</span></div>
-          </div>
-          <p>Why so much work for so few parameters? Most vision models shrink the image early, so later layers have fewer pixels to process. MultiNex never does: every layer works on the full-size image with 39 values per pixel. So the cost grows with the number of pixels, and the parameter count says almost nothing about what it costs to run. On a 7 GB cloud machine it ran out of memory on a 1080p photo.</p>
-          <figure>
-            <svg viewBox="0 0 760 300" role="img" aria-labelledby="mx-l">
-              <title id="mx-l">Time per photo against resolution on an Apple M1, log scale. MultiNex: 272 ms at 256×256, 647 ms at 400×600, 2.5 s at 720p, 5.7 s at 1080p. The smaller MultiNex-Nano: 4.6 ms, 23 ms, 78 ms, 249 ms. Only Nano at 400×600 or smaller fits the 33 ms needed for 30 frames a second.</title>
-              <style>.g{stroke:#E9ECEF}.ax{font:11.5px "Open Sans",sans-serif;fill:#868E96}.vl{font:12px "Open Sans",sans-serif;fill:#343A40}</style>
-              <line class="g" x1="70" y1="20" x2="720" y2="20"/><line class="g" x1="70" y1="70" x2="720" y2="70"/><line class="g" x1="70" y1="120" x2="720" y2="120"/><line class="g" x1="70" y1="170" x2="720" y2="170"/><line x1="70" y1="220" x2="720" y2="220" stroke="#CED4DA"/>
-              <text class="ax" x="62" y="24" text-anchor="end">10 s</text><text class="ax" x="62" y="74" text-anchor="end">1 s</text><text class="ax" x="62" y="124" text-anchor="end">100 ms</text><text class="ax" x="62" y="174" text-anchor="end">10 ms</text><text class="ax" x="62" y="224" text-anchor="end">1 ms</text>
-              <line x1="70" y1="144" x2="720" y2="144" stroke="#B4532A" stroke-width="1.5" stroke-dasharray="6 4"/>
-              <text x="78" y="138" style="font:12px 'Open Sans',sans-serif;fill:#B4532A">33 ms: fast enough for 30 frames a second</text>
-              <polyline points="130,98.3 300,79.5 470,49.8 640,32.1" fill="none" stroke="#2F5DA8" stroke-width="2.5"/>
-              <g fill="#2F5DA8"><circle cx="130" cy="98.3" r="4"/><circle cx="300" cy="79.5" r="4"/><circle cx="470" cy="49.8" r="4"/><circle cx="640" cy="32.1" r="4"/></g>
-              <polyline points="130,186.9 300,151.9 470,125.4 640,100.2" fill="none" stroke="#E0A030" stroke-width="2.5"/>
-              <g fill="#E0A030"><circle cx="130" cy="186.9" r="4"/><circle cx="300" cy="151.9" r="4"/><circle cx="470" cy="125.4" r="4"/><circle cx="640" cy="100.2" r="4"/></g>
-              <text class="vl" x="130" y="88" text-anchor="middle">272 ms</text><text class="vl" x="300" y="69" text-anchor="middle">647 ms</text><text class="vl" x="470" y="40" text-anchor="middle">2.5 s</text><text class="vl" x="640" y="22" text-anchor="middle" dy="-2">5.7 s</text>
-              <text class="vl" x="130" y="206" text-anchor="middle">4.6 ms</text><text class="vl" x="300" y="171" text-anchor="middle">23 ms</text><text class="vl" x="470" y="117" text-anchor="middle" dx="34">78 ms</text><text class="vl" x="640" y="120" text-anchor="middle">249 ms</text>
-              <text class="ax" x="130" y="242" text-anchor="middle">256×256</text><text class="ax" x="300" y="242" text-anchor="middle">400×600</text><text class="ax" x="470" y="242" text-anchor="middle">720p</text><text class="ax" x="640" y="242" text-anchor="middle">1080p</text>
-              <rect x="150" y="268" width="14" height="4" fill="#2F5DA8"/><text class="ax" x="170" y="274">MultiNex</text>
-              <rect x="270" y="268" width="14" height="4" fill="#E0A030"/><text class="ax" x="290" y="274">MultiNex-Nano (smaller version, 696 parameters)</text>
-            </svg>
-            <figcaption>Time per photo on an Apple M1 CPU, fastest option measured (ONNX Runtime, after the fix below). Each step up the scale is 10× slower. Time grows in step with the number of pixels.</figcaption>
-          </figure>
-
-          <h4>The surprise: 15 seconds for one photo</h4>
-          <p>In PyTorch on the M1, the full model took <strong>9.2 seconds</strong> for a single 400×600 photo, about seven times slower than on the cloud machine. A profiler, a tool that reports where time goes, showed over 60% of it in one function, <code>aten::_slow_conv2d_forward</code>. That's PyTorch's slow backup routine for a convolution, the image filter most of the model is built from. It was being called 1,431 times when the model only has 56 convolutions. With the copying and joining of data it triggered, this one problem took 93% of the time.</p>
-          <p>The cause was how numbers were laid out in memory. An image with 39 values per pixel can be stored channel by channel, or pixel by pixel. Before each normalisation step (LayerNorm, 24 of them), the code switched to pixel-by-pixel order, then switched back. But switching back only relabelled the data; the numbers in memory stayed pixel by pixel. The next convolution, which on a Mac only has a fast routine for channel-by-channel order, fell back to the slow loop, once per channel.</p>
-          <figure>
-            <svg viewBox="0 0 760 170" role="img" aria-labelledby="mx-d">
-              <title id="mx-d">The same numbers stored channel by channel take the fast convolution path; stored pixel by pixel they take the slow fallback.</title>
-              <style>.t2{font:13px "Open Sans",sans-serif;fill:#343A40}.m2{font:12px "Open Sans",sans-serif;fill:#868E96}</style>
-              <text class="m2" x="16" y="22">Channel by channel (normal layout)</text>
-              <g fill="#2F5DA8"><rect x="16" y="32" width="26" height="22"/><rect x="44" y="32" width="26" height="22"/><rect x="72" y="32" width="26" height="22"/><rect x="100" y="32" width="26" height="22"/></g>
-              <g fill="#7B9AD0"><rect x="132" y="32" width="26" height="22"/><rect x="160" y="32" width="26" height="22"/><rect x="188" y="32" width="26" height="22"/><rect x="216" y="32" width="26" height="22"/></g>
-              <g fill="#BFD0EC"><rect x="248" y="32" width="26" height="22"/><rect x="276" y="32" width="26" height="22"/><rect x="304" y="32" width="26" height="22"/><rect x="332" y="32" width="26" height="22"/></g>
-              <text class="m2" x="16" y="88">Pixel by pixel (what LayerNorm left behind)</text>
-              <g><rect x="16" y="98" width="26" height="22" fill="#2F5DA8"/><rect x="44" y="98" width="26" height="22" fill="#7B9AD0"/><rect x="72" y="98" width="26" height="22" fill="#BFD0EC"/><rect x="104" y="98" width="26" height="22" fill="#2F5DA8"/><rect x="132" y="98" width="26" height="22" fill="#7B9AD0"/><rect x="160" y="98" width="26" height="22" fill="#BFD0EC"/><rect x="192" y="98" width="26" height="22" fill="#2F5DA8"/><rect x="220" y="98" width="26" height="22" fill="#7B9AD0"/><rect x="248" y="98" width="26" height="22" fill="#BFD0EC"/><rect x="280" y="98" width="26" height="22" fill="#2F5DA8"/><rect x="308" y="98" width="26" height="22" fill="#7B9AD0"/><rect x="336" y="98" width="26" height="22" fill="#BFD0EC"/></g>
-              <rect x="420" y="28" width="320" height="32" rx="4" fill="#fff" stroke="#2F5DA8" stroke-width="2"/><text class="t2" x="580" y="49" text-anchor="middle">One convolution, fast path: 8.4 ms</text>
-              <rect x="420" y="94" width="320" height="32" rx="4" fill="#fff" stroke="#B4532A" stroke-width="2"/><text class="t2" x="580" y="115" text-anchor="middle">Same convolution, slow fallback: 355.6 ms</text>
-              <path d="M368 43H416" stroke="#2F5DA8" stroke-width="2"/><path d="M368 109H416" stroke="#B4532A" stroke-width="2" stroke-dasharray="5 4"/>
-              <text class="m2" x="16" y="156">Each square is one number; the three shades are three channels. Same values, different order in memory: 42× slower.</text>
-            </svg>
-          </figure>
-
-          <h4>The fix: one line, same output</h4>
-          <p>Adding <code>.contiguous()</code>, which physically rearranges the numbers back into channel-by-channel order, sends every convolution down the fast path. I also wrote a version of LayerNorm that works on channels directly and never switches order at all. Both give the same output as the original to within 0.0000003.</p>
-          <pre><code>def forward(self, x):
-    x = self.norm(x.permute(0, 2, 3, 1))   # switch to pixel order, normalise
-    x = x.permute(0, 3, 1, 2)              # relabel back (memory unchanged)
-    return x.contiguous()                  # the fix: really rearrange it</code></pre>
-          <figure>
-            <svg viewBox="0 0 760 250" role="img" aria-labelledby="mx-f">
-              <title id="mx-f">Seconds per 400×600 photo on an Apple M1. PyTorch original 9.23 s; PyTorch with .contiguous() 1.29 s; PyTorch with the LayerNorm rewrite 1.06 s (December rerun); ONNX Runtime original 1.10 s; ONNX Runtime with .contiguous() 1.08 s; ONNX Runtime with the rewrite 0.65 s.</title>
-              <style>.bl{font:12.5px "Open Sans",sans-serif;fill:#343A40}.bv{font:12.5px "Open Sans",sans-serif;fill:#343A40;font-weight:600}</style>
-              <text class="bl" x="220" y="31" text-anchor="end">PyTorch, original</text><rect x="230" y="16" width="440" height="22" fill="#ADB5BD"/><text class="bv" x="678" y="31">9.23 s</text>
-              <text class="bl" x="220" y="69" text-anchor="end">PyTorch + .contiguous()</text><rect x="230" y="54" width="61.5" height="22" fill="#2F5DA8"/><text class="bv" x="299" y="69">1.29 s</text>
-              <text class="bl" x="220" y="107" text-anchor="end">PyTorch, LayerNorm rewrite</text><rect x="230" y="92" width="50.5" height="22" fill="#2F5DA8"/><text class="bv" x="288" y="107">1.06 s</text>
-              <text class="bl" x="220" y="145" text-anchor="end">ONNX Runtime, original</text><rect x="230" y="130" width="52.4" height="22" fill="#ADB5BD"/><text class="bv" x="290" y="145">1.10 s</text>
-              <text class="bl" x="220" y="183" text-anchor="end">ONNX Runtime + .contiguous()</text><rect x="230" y="168" width="51.5" height="22" fill="#2F5DA8"/><text class="bv" x="289" y="183">1.08 s</text>
-              <text class="bl" x="220" y="221" text-anchor="end">ONNX Runtime, rewrite</text><rect x="230" y="206" width="31.0" height="22" fill="#E0A030"/><text class="bv" x="269" y="221">0.65 s</text>
-            </svg>
-            <figcaption>Seconds to brighten one 400×600 photo on an Apple M1 (lower is better). Grey: original code. PyTorch bars are from a clean December rerun; ONNX Runtime bars are from November. The fastest option is about 14× faster than where I started.</figcaption>
-          </figure>
-          <p>ONNX Runtime never hit the slow path, because it has its own convolution code. Its gain from the rewrite (1.7×) came from removing the reordering steps themselves, which were taking 68% of its time.</p>
-
-          <h4>The same change can help on one chip and hurt on another</h4>
-          <div class="tablewrap"><table>
-            <thead><tr><th>One 400×600 photo</th><th class="n">Cloud x86 CPU</th><th class="n">Apple M1 (Arm)</th></tr></thead>
-            <tbody>
-              <tr><td>PyTorch, original</td><td class="n">1.3 s</td><td class="n">9.2 s</td></tr>
-              <tr><td>PyTorch, LayerNorm rewrite</td><td class="n">1.48 s (slower)</td><td class="n">1.06 s (8.7× faster)</td></tr>
-              <tr><td>ONNX Runtime, rewrite</td><td class="n">2.28 s</td><td class="n">0.65 s</td></tr>
-              <tr><td>Fastest option</td><td class="n">PyTorch, original</td><td class="n">ONNX Runtime, rewrite</td></tr>
-            </tbody>
-          </table></div>
-          <p>The likely reason: the x86 build of PyTorch includes a fast convolution library, oneDNN, and the macOS Arm build doesn't (I checked), though I haven't yet tested Linux on Arm to confirm. Either way, the best way to deploy this model flips depending on the chip. Counting parameters or multiply-adds would never have predicted that, which is the main finding so far: the PhD's search needs real measurements on real devices.</p>
-
-          <h4>What I haven't proven yet</h4>
-          <ul>
-            <li><strong>Heat.</strong> The MacBook Air has no fan. Runs straight after long jobs were up to 40% slower (1.57 s against 1.10 s from cool), so I added a cool-down option and reran the PyTorch numbers cleanly in December. Those are the ones shown here; the ONNX Runtime and cloud numbers are still from November.</li>
-            <li><strong>Memory.</strong> The cloud machine ran out at 1080p with 7 GB, but the M1 peaked at about 3.3 GB. macOS compresses memory, so this may understate it; I'll re-measure on Linux.</li>
-            <li><strong>Image quality.</strong> The fixes give the same numbers on test images, but I still need to score them on the standard low-light dataset (LOL) against the paper.</li>
-            <li><strong>Counting tools disagree.</strong> Two tools give 7.7 and 9.3 billion multiply-adds, so I name the tool whenever I quote one.</li>
-          </ul>
-          <p><strong>Next:</strong> memory-limited PCs, Snapdragon phones through LiteRT or ExecuTorch, and testing whether the model is limited by memory speed rather than arithmetic.</p>
-          <p class="small">All numbers: MacBook Air M1 CPU unless stated, batch 1, 32-bit floats, PyTorch on 4 threads, middle of at least 5 timed runs after a warm-up, each configuration in its own process. PyTorch numbers from a clean December rerun; ONNX Runtime and cloud numbers from November.</p>
-        </div>
-      </details>
-    </div>
-    <div class="resume-date">Oct 2026 – Present</div>
-  </div>
 
   <!-- VULKAN -->
   <div class="resume-item" id="vulkan">
@@ -875,7 +743,7 @@ fuzz done: 1000 seeds x2 sizes x 2000 steps, 0 failures</code></pre>
     }, { rootMargin: '-40% 0px -55% 0px' });
     document.querySelectorAll('section.resume-section').forEach(function (s) { io.observe(s); });
   })();
-  // Opening a deep dive from a link (e.g. #research) expands it.
+  // Opening a deep dive from a link (e.g. #vulkan) expands it.
   (function () {
     function openFromHash() {
       var el = location.hash && document.querySelector(location.hash);
