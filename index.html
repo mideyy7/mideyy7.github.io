@@ -78,6 +78,9 @@
   .subheading { font-size: 1.35rem; font-weight: 500; color: var(--sub); margin: .2rem 0 1rem; }
   .resume-content ul { margin: 0; padding-left: 1.1rem; }
   .resume-content li { margin-bottom: .35rem; }
+  #hackathons .lead { margin-bottom: 2rem; }
+  .prize { display: inline-block; margin: 0 0 1rem; padding: .3rem .85rem; background: var(--panel); border: 1px solid var(--rule); border-left: 3px solid var(--accent); border-radius: 4px; font-size: .92rem; color: #495057; }
+  .prize strong { color: var(--accent); margin-right: .35rem; }
   .links { margin-top: .75rem; font-weight: 600; }
   .links a { margin-right: 1.25rem; }
 
@@ -170,6 +173,7 @@
     <li><a href="#education">Education</a></li>
     <li><a href="#projects">Projects</a></li>
     <li><a href="#skills">Skills</a></li>
+    <li><a href="#hackathons">Hackathons</a></li>
     <li><a href="#achievements">Achievements</a></li>
   </ul>
 </nav>
@@ -686,19 +690,143 @@ fuzz done: 1000 seeds x2 sizes x 2000 steps, 0 failures</code></pre>
   <ul class="chips"><li>Linux</li><li>Multithreading and lock-free structures</li><li>TCP and sockets</li><li>Raft consensus</li><li>CMake</li><li>GoogleTest</li><li>ThreadSanitizer</li><li>Docker</li><li>PostgreSQL</li><li>Git</li><li>GitLab CI</li></ul>
 </section>
 
+<!-- HACKATHONS -->
+<section class="resume-section auto" id="hackathons">
+  <h2>Hackathons</h2>
+  <p class="lead">11 wins across 9 hackathons, most recent first.</p>
+
+  <div class="resume-item">
+    <div class="resume-content">
+      <h3>SpyHack 2026</h3>
+      <div class="subheading">3 prizes · Domino</div>
+      <ul>
+        <li>Predicts which services fail next in a power cut, when and why, and shares that picture between devices with no internet or mobile signal.</li>
+        <li>I built most of the Android field app: fault reports, offline voice reporting, and a compass that guides responders to a fault without maps.</li>
+        <li>Reports travel over a Bluetooth and Wi-Fi Direct mesh, shown working between two real Android devices.</li>
+      </ul>
+      <p class="links"><a href="https://mideyy7.github.io/domino-pitch/">Pitch site</a><a href="https://github.com/Leena26/CrackedEngineers">GitHub</a></p>
+    </div>
+    <div class="resume-date">Dec 2026</div>
+  </div>
+
+  <div class="resume-item">
+    <div class="resume-content">
+      <h3>GreatUniHack 2026</h3>
+      <div class="subheading">Best Use of n8n · HIVE</div>
+      <p class="prize"><strong>Prize</strong> 1-year n8n Pro subscription</p>
+      <ul>
+        <li>A simulated rescue swarm of 4 drones and 3 rescue teams with no central dispatcher. Each one is a separate n8n instance that makes its own decisions.</li>
+        <li>When the network is cut, each disconnected group keeps rescuing people. When links return, they merge back into one shared picture.</li>
+        <li>Benchmarked against central dispatch over 270 simulated runs, to measure what decentralising gains and what it costs.</li>
+      </ul>
+      <p class="links"><a href="https://github.com/mideyy7/guh2026">GitHub</a></p>
+    </div>
+    <div class="resume-date">Nov 2026</div>
+  </div>
+
+  <div class="resume-item">
+    <div class="resume-content">
+      <h3>Compare the Market: Claude Plug-in Hackathon</h3>
+      <div class="subheading">1st Place · Pipeline-failure plugin</div>
+      <ul>
+        <li>A Claude Code plugin that classifies failed GitLab pipelines, then retries or escalates them within fixed limits.</li>
+        <li>The decisions come from a deterministic Python engine backed by 121 tests, so the same failure always gets the same answer.</li>
+      </ul>
+    </div>
+    <div class="resume-date">Summer 2026</div>
+  </div>
+
+  <div class="resume-item">
+    <div class="resume-content">
+      <h3>Compare the Market: Optimising AI Workflow Hackathon</h3>
+      <div class="subheading">Most Ambitious Award · Merge-request gatekeeper</div>
+      <ul>
+        <li>A rule-based gatekeeper that decides when the AI merge-request reviewer needs to run.</li>
+        <li>Cut the reviewer's token use by 83.8% across 16 production merge requests, without wrongly skipping a review.</li>
+      </ul>
+    </div>
+    <div class="resume-date">Summer 2026</div>
+  </div>
+
+  <div class="resume-item">
+    <div class="resume-content">
+      <h3>Google Developer Group Build With AI Hackathon</h3>
+      <div class="subheading">Best Workflow Innovation · DevCore</div>
+      <p class="prize"><strong>Prize</strong> Sony headphones</p>
+      <ul>
+        <li>Led a team of four building an agentic system that turns a plain-English task into reviewed code on a GitHub branch.</li>
+        <li>Nothing runs until a person approves the plan. Separate generator and reviewer agents then iterate on the code, and a security review can block it.</li>
+      </ul>
+      <p class="links"><a href="#devcore">Write-up</a><a href="https://github.com/mideyy7/GDG-Hackathon">GitHub</a></p>
+    </div>
+    <div class="resume-date">Mar 2026</div>
+  </div>
+
+  <div class="resume-item">
+    <div class="resume-content">
+      <h3>Imperial College Algothon 2026</h3>
+      <div class="subheading">1st Place, Jump Trading Track · Trading bots</div>
+      <p class="prize"><strong>Prize</strong> Apple AirPods Pro (2nd generation)</p>
+      <ul>
+        <li>Team of four. Our bots traded 8 products on a 24-hour simulated exchange, settled on live London data: Thames tides, weather and Heathrow flights.</li>
+        <li>I built the live data pipeline and the arbitrage between the ETF product and the three markets it is made from.</li>
+        <li>Other strategies included rolling-regression hedging and pairs trading, all under strict position limits.</li>
+      </ul>
+      <p class="links"><a href="https://github.com/mideyy7/algothon">GitHub</a></p>
+    </div>
+    <div class="resume-date">Feb – Mar 2026</div>
+  </div>
+
+  <div class="resume-item">
+    <div class="resume-content">
+      <h3>HackLondon 2026</h3>
+      <div class="subheading">Best Use of MongoDB Atlas · Veryfi</div>
+      <p class="prize"><strong>Prize</strong> M5GO IoT Starter Kit</p>
+      <ul>
+        <li>An AI misinformation detector that fact-checks text, URLs and YouTube videos through a multi-agent debate, and flags deepfakes and scams.</li>
+        <li>I owned the live map of misinformation hotspots, built on MongoDB Atlas aggregations with updates streamed from the database to the page.</li>
+        <li>A Chrome extension highlights suspicious content as you browse.</li>
+      </ul>
+      <p class="links"><a href="https://github.com/fid098/Veryfi">GitHub</a></p>
+    </div>
+    <div class="resume-date">Feb 2026</div>
+  </div>
+
+  <div class="resume-item">
+    <div class="resume-content">
+      <h3>Re-Think and Re-Design Hackathon</h3>
+      <div class="subheading">Overall 1st Place · SmartBee</div>
+      <p class="prize"><strong>Prize</strong> £250</p>
+      <ul>
+        <li>A prototype that rethinks bus travel in Manchester, with a passenger dashboard for arrivals and delays.</li>
+        <li>Regular riders build streaks and earn points towards rewards such as free journeys.</li>
+        <li>A planning view for the city simulates closing a road and shows which routes and passengers would be affected.</li>
+      </ul>
+      <p class="links"><a href="https://github.com/mideyy7/smartbee">GitHub</a></p>
+    </div>
+    <div class="resume-date">Feb 2026</div>
+  </div>
+
+  <div class="resume-item">
+    <div class="resume-content">
+      <h3>LeedsHack 2026</h3>
+      <div class="subheading">Best Use of Solana · Chain-Reaction</div>
+      <p class="prize"><strong>Prize</strong> Ledger Nano S Plus</p>
+      <ul>
+        <li>A digital twin of a supply chain that forecasts shipment delays from logistics and weather data using LightGBM.</li>
+        <li>I built the Solana integration, which records high-risk alerts and the action taken on Solana Devnet as a permanent audit trail.</li>
+      </ul>
+      <p class="links"><a href="https://github.com/mideyy7/chain-reaction">GitHub</a></p>
+    </div>
+    <div class="resume-date">Feb 2026</div>
+  </div>
+</section>
+
 <!-- AWARDS -->
 <section class="resume-section auto" id="achievements">
   <h2>Achievements</h2>
   <ul class="awards">
-    <li><strong>Imperial College Algothon 2026</strong> — 1st Place (Jump Trading Track)</li>
     <li><strong>Citadel | Citadel Securities Europe Spring Terminal Invitational</strong> — Top 10</li>
-    <li><strong>Compare The Market | Claude Plug-in Hackathon</strong> — 1st Place</li>
-    <li><strong>GreatUniHack 2026</strong> — Best Use of n8n</li>
-    <li><strong>LeedsHack 2026</strong> — Best Use of Solana</li>
-    <li><strong>HackLondon 2026</strong> — Best Use of MongoDB Atlas</li>
-    <li><strong>Re-Think and Re-Design Hackathon</strong> — Overall 1st Place</li>
-    <li><strong>Compare The Market | Optimising AI Workflow Hackathon</strong> — Most Ambitious Award</li>
-    <li><strong>Google Developer Group Build With AI Hackathon</strong> — Best Workflow Innovation</li>
     <li><strong>UKMT Senior Mathematical Challenge</strong> — 2× Silver (2023 &amp; 2024)</li>
   </ul>
 </section>
