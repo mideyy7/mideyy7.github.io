@@ -143,9 +143,6 @@
   ul.grades strong { color: var(--accent); margin-left: .25rem; }
   ul.plain li { margin-bottom: .2rem; }
   @media (max-width: 575px) { dl.facts { grid-template-columns: 1fr; gap: .15rem; } dl.facts dd { margin-bottom: .6rem; } }
-  ul.awards { list-style: none; padding: 0; margin: 0; }
-  ul.awards li { margin-bottom: .75rem; padding-left: 1.75rem; position: relative; }
-  ul.awards li::before { content: ""; position: absolute; left: 0; top: .5rem; width: .7rem; height: .7rem; border-radius: 50%; background: var(--accent); }
 
   @media (max-width: 991px) {
     #sideNav { position: sticky; top: 0; bottom: auto; width: 100%; height: auto; flex-direction: row; justify-content: space-between; padding: .6rem 1rem; }
@@ -174,7 +171,6 @@
     <li><a href="#projects">Projects</a></li>
     <li><a href="#skills">Skills</a></li>
     <li><a href="#hackathons">Hackathons</a></li>
-    <li><a href="#achievements">Achievements</a></li>
   </ul>
 </nav>
 
@@ -725,18 +721,6 @@ fuzz done: 1000 seeds x2 sizes x 2000 steps, 0 failures</code></pre>
 
   <div class="resume-item">
     <div class="resume-content">
-      <h3>Compare the Market: Claude Plug-in Hackathon</h3>
-      <div class="subheading">1st Place · Pipeline-failure plugin</div>
-      <ul>
-        <li>A Claude Code plugin that classifies failed GitLab pipelines, then retries or escalates them within fixed limits.</li>
-        <li>The decisions come from a deterministic Python engine backed by 121 tests, so the same failure always gets the same answer.</li>
-      </ul>
-    </div>
-    <div class="resume-date">Summer 2026</div>
-  </div>
-
-  <div class="resume-item">
-    <div class="resume-content">
       <h3>Compare the Market: Optimising AI Workflow Hackathon</h3>
       <div class="subheading">Most Ambitious Award · Merge-request gatekeeper</div>
       <ul>
@@ -744,7 +728,19 @@ fuzz done: 1000 seeds x2 sizes x 2000 steps, 0 failures</code></pre>
         <li>Cut the reviewer's token use by 83.8% across 16 production merge requests, without wrongly skipping a review.</li>
       </ul>
     </div>
-    <div class="resume-date">Summer 2026</div>
+    <div class="resume-date">Aug 2026</div>
+  </div>
+
+  <div class="resume-item">
+    <div class="resume-content">
+      <h3>Compare the Market: Claude Plug-in Hackathon</h3>
+      <div class="subheading">1st Place · Pipeline-failure plugin</div>
+      <ul>
+        <li>A Claude Code plugin that classifies failed GitLab pipelines, then retries or escalates them within fixed limits.</li>
+        <li>The decisions come from a deterministic Python engine backed by 121 tests, so the same failure always gets the same answer.</li>
+      </ul>
+    </div>
+    <div class="resume-date">Jul 2026</div>
   </div>
 
   <div class="resume-item">
@@ -819,15 +815,6 @@ fuzz done: 1000 seeds x2 sizes x 2000 steps, 0 failures</code></pre>
     </div>
     <div class="resume-date">Feb 2026</div>
   </div>
-</section>
-
-<!-- AWARDS -->
-<section class="resume-section auto" id="achievements">
-  <h2>Achievements</h2>
-  <ul class="awards">
-    <li><strong>Citadel | Citadel Securities Europe Spring Terminal Invitational</strong> — Top 10</li>
-    <li><strong>UKMT Senior Mathematical Challenge</strong> — 2× Silver (2023 &amp; 2024)</li>
-  </ul>
 </section>
 
 </main>
