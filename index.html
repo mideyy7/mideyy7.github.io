@@ -79,6 +79,9 @@
   .resume-content ul { margin: 0; padding-left: 1.1rem; }
   .resume-content li { margin-bottom: .35rem; }
   h2 .wins { color: var(--sub); font-weight: 500; }
+  .track { margin-top: 1.75rem; }
+  .track h4 { font-size: 1.15rem; font-weight: 700; margin: 0 0 .6rem; }
+  .track h4 span { color: var(--accent); font-weight: 600; margin-left: .5rem; white-space: nowrap; }
   .prize { display: inline-block; margin: 0 0 1rem; padding: .3rem .85rem; background: var(--panel); border: 1px solid var(--rule); border-left: 3px solid var(--accent); border-radius: 4px; font-size: .92rem; color: #495057; }
   .prize strong { color: var(--accent); margin-right: .35rem; }
   .links { margin-top: .75rem; font-weight: 600; }
@@ -690,16 +693,42 @@ fuzz done: 1000 seeds x2 sizes x 2000 steps, 0 failures</code></pre>
 <section class="resume-section auto" id="hackathons">
   <h2>Hackathons <span class="wins">- 11x&nbsp;Winner</span></h2>
 
-  <div class="resume-item">
+  <div class="resume-item" id="spyhack">
     <div class="resume-content">
       <h3>SpyHack 2026</h3>
-      <div class="subheading">3 prizes · Domino</div>
+      <div class="subheading">2× 1st Place, 1× 3rd Place · Domino</div>
       <ul>
-        <li>Predicts which services fail next in a power cut, when and why, and shares that picture between devices with no internet or mobile signal.</li>
-        <li>I built most of the Android field app: fault reports, offline voice reporting, and a compass that guides responders to a fault without maps.</li>
-        <li>Reports travel over a Bluetooth and Wi-Fi Direct mesh, shown working between two real Android devices.</li>
+        <li>Domino predicts which services fail next in a power cut, when and why, and shares that picture between devices with no internet or mobile signal.</li>
+        <li>One prediction engine runs on the field app and the control-room dashboard, so every device can forecast on its own.</li>
       </ul>
       <p class="links"><a href="https://mideyy7.github.io/domino-pitch/">Pitch site</a><a href="https://github.com/Leena26/CrackedEngineers">GitHub</a></p>
+      <div class="track">
+        <h4>Going Dark <span>1st Place</span></h4>
+        <p class="prize"><strong>Prize</strong> 5 × arcX Anatomy of Disinformation courses, worth £189 each</p>
+        <ul>
+          <li>The brief: a decentralised system that helps people navigate and communicate with no internet, power or signal.</li>
+          <li>Reports pass directly between devices over Bluetooth and Wi-Fi Direct, and each device relays what the others are missing. We tested it on a real tablet and phone, with photos, in both directions.</li>
+          <li>I built most of the Android field app, including offline voice reporting and “Go there”, which points you to a fault using only GPS and the phone's compass.</li>
+        </ul>
+      </div>
+      <div class="track">
+        <h4>Intelligence Evolved <span>1st Place</span></h4>
+        <p class="prize"><strong>Prize</strong> £200</p>
+        <ul>
+          <li>The brief: a tool that supports the different stages of the intelligence process. Domino covers all five: direct, collect, process, analyse and disseminate.</li>
+          <li>The control room can ask the field to check a service. Reports come back graded by source, fade as they age, and are marked confirmed, unverified or disputed as other devices report in.</li>
+          <li>The engine then predicts what fails next and which repair saves the most services, and turns it into a plain-English situation report for every device.</li>
+        </ul>
+      </div>
+      <div class="track">
+        <h4>NCC Group Track <span>3rd Place</span></h4>
+        <p class="prize"><strong>Prize</strong> Visit to NCC Group's Manchester HQ, mentorship and a company Rubik's Cube</p>
+        <ul>
+          <li>Separate from Domino: we solved three Cold War-style cipher challenges, writing Python solvers for each.</li>
+          <li>Realigned a 25-strip M-138-A cipher board, and simulated an M-209 cipher machine, correcting a missing pin setting and two places where the message slipped out of step.</li>
+          <li>Decoded a 12-minute Morse recording into 84 number groups, then undid the reversal and read it with the codebook.</li>
+        </ul>
+      </div>
     </div>
     <div class="resume-date">Dec 2026</div>
   </div>
