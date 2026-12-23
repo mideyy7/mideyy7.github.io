@@ -414,6 +414,117 @@
     <div class="resume-date">2026</div>
   </div>
 
+  <!-- WRIST HEART RATE -->
+  <div class="resume-item" id="heartrate">
+    <div class="resume-content">
+      <h3>Wrist Heart Rate During Movement</h3>
+      <div class="subheading">C++ (NDK), Kotlin, PyTorch, LiteRT</div>
+      <ul>
+        <li>An Android app that estimates heart rate from wrist sensors while the person is moving, and hides readings it doesn't trust. It replays real recordings, because I don't have a watch to read from.</li>
+        <li>Cut the average error from 19.8 to 5.1 beats per minute (bpm), and from 30.5 to 6.5 while walking. Tested on 15 people, each with a model that never used their data.</li>
+        <li>Wrote the signal processing in C++, and the same code runs in the experiments, the tests and the app. On my Galaxy Tab A7, 4,516 of 4,521 heart rates are identical to the laptop's and the other 5 are 1 bpm apart.</li>
+        <li>Made the model 3× smaller (407 KB to 134 KB) with 8-bit weights and no added error. An hour of data takes 0.7 seconds of processor time on the tablet.</li>
+      </ul>
+      <p class="links"><a href="https://github.com/mideyy7/wrist-heart-rate">GitHub</a><a href="https://github.com/mideyy7/wrist-heart-rate/tree/main/results">Results</a></p>
+
+      <details class="deep">
+        <summary>Write-up</summary>
+        <div class="dive">
+
+          <h4>Demo</h4>
+          <figure>
+            <video controls muted playsinline preload="none" poster="assets/heart-rate-demo-poster.jpg" width="1920" height="960" style="display:block;width:100%;height:auto;border:1px solid var(--rule);border-radius:4px;background:#fff">
+              <source src="assets/heart-rate-demo.mp4" type="video/mp4">
+            </video>
+            <figcaption>52 seconds. The problem, then the app running on my Galaxy Tab A7: a screen recording, replayed at 30× speed. It shows one of this person's best stretches (cycling) and one where the app still fails (table soccer). The grey line is a chest ECG, the correct answer.</figcaption>
+          </figure>
+
+          <h4>The problem</h4>
+          <p>A watch measures heart rate by shining light into the skin. Each heartbeat changes how much light comes back. Moving your arm changes it too, often by more. So the simplest method, picking the strongest rhythm in the light signal, can end up counting arm swings.</p>
+          <figure class="wide">
+            <img src="assets/heart-rate-walk.png" alt="One walk. The raw light signal does not line up with the true heartbeats. Over 12 minutes the simplest method mostly reports about 57 beats per minute, while the model follows the chest ECG at around 100.">
+            <figcaption>One 12-minute walk, one of the clearer cases. The simplest method (grey dots) mostly reports about 57. The strongest rhythm in the motion sensor is 56 per minute: the arm, not the heart.</figcaption>
+          </figure>
+
+          <h4>How it works</h4>
+          <figure>
+            <svg viewBox="0 0 760 236" role="img" aria-labelledby="hr-f">
+              <title id="hr-f">Light and motion samples are lined up in time, filtered, and movement is removed, all in C++. A small model reads both signals and gives a probability for each heart rate. A tracker in C++ turns that into one heart rate and a confidence. The app shows the number, or hides it when confidence is low. Motion also decides when the light can rest.</title>
+              <defs><marker id="hra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#6C757D"/></marker></defs>
+              <style>.hb{fill:#fff;stroke:#CED4DA;stroke-width:1.5}.hk{stroke:#2F5DA8;stroke-width:2}.ht{font:13px "Open Sans",sans-serif;fill:#343A40}.hm{font:11.5px "Open Sans",sans-serif;fill:#6C757D}.hl{stroke:#6C757D;stroke-width:1.5;fill:none}</style>
+              <text class="hm" x="12" y="22">SENSORS</text>
+              <rect class="hb" x="12" y="34" width="120" height="56" rx="5"/><text class="ht" x="72" y="58" text-anchor="middle">Light</text><text class="hm" x="72" y="76" text-anchor="middle">64 per second</text>
+              <rect class="hb" x="12" y="110" width="120" height="56" rx="5"/><text class="ht" x="72" y="134" text-anchor="middle">Motion</text><text class="hm" x="72" y="152" text-anchor="middle">32 per second</text>
+              <text class="hm" x="170" y="22">SIGNAL PROCESSING (C++)</text>
+              <rect class="hb hk" x="170" y="34" width="126" height="56" rx="5"/><text class="ht" x="233" y="58" text-anchor="middle">Line up, filter</text><text class="hm" x="233" y="76" text-anchor="middle">heart rates only</text>
+              <rect class="hb hk" x="320" y="34" width="132" height="56" rx="5"/><text class="ht" x="386" y="58" text-anchor="middle">Remove movement</text><text class="hm" x="386" y="76" text-anchor="middle">learns as it goes</text>
+              <text class="hm" x="476" y="22">MODEL (LITERT)</text>
+              <rect class="hb hk" x="476" y="34" width="126" height="56" rx="5"/><text class="ht" x="539" y="58" text-anchor="middle">Fusion model</text><text class="hm" x="539" y="76" text-anchor="middle">a chance per rate</text>
+              <text class="hm" x="626" y="22">C++</text>
+              <rect class="hb hk" x="626" y="34" width="122" height="56" rx="5"/><text class="ht" x="687" y="58" text-anchor="middle">Track</text><text class="hm" x="687" y="76" text-anchor="middle">past readings only</text>
+              <path class="hl" d="M132 62H168" marker-end="url(#hra)"/><path class="hl" d="M296 62H318" marker-end="url(#hra)"/><path class="hl" d="M452 62H474" marker-end="url(#hra)"/><path class="hl" d="M602 62H624" marker-end="url(#hra)"/>
+              <path class="hl" d="M132 130H386V92" marker-end="url(#hra)"/><path class="hl" d="M386 130H539V92" marker-end="url(#hra)"/><path class="hl" d="M132 130H233V92" marker-end="url(#hra)"/>
+              <rect class="hb" x="476" y="162" width="272" height="56" rx="5"/><text class="ht" x="612" y="186" text-anchor="middle">Show the heart rate, or hide it</text><text class="hm" x="612" y="204" text-anchor="middle">Kotlin app, every 2 seconds</text>
+              <path class="hl" d="M687 90V160" marker-end="url(#hra)"/>
+              <rect class="hb hk" x="170" y="162" width="282" height="56" rx="5"/><text class="ht" x="311" y="186" text-anchor="middle">Sampling control</text><text class="hm" x="311" y="204" text-anchor="middle">rests the light when the wearer is still</text>
+              <path class="hl" d="M72 166V190H168" marker-end="url(#hra)"/>
+            </svg>
+            <figcaption>The motion sensor does three jobs: it helps remove movement, it is an input to the model, and it decides when the light can rest.</figcaption>
+          </figure>
+          <p>Movement removal uses the motion sensor to predict how much of the light signal comes from the arm, then takes that away. The model then looks at both signals together and gives a probability to each possible heart rate. The tracker combines those with recent readings, because a heart rate doesn't jump 40 beats in 2 seconds. How sure it is becomes the confidence.</p>
+
+          <h4>Results</h4>
+          <div class="tablewrap"><table>
+            <thead><tr><th>Average error in bpm, 15 people</th><th class="n">All activities</th><th class="n">Walking</th></tr></thead>
+            <tbody>
+              <tr><td>Strongest rhythm in the light signal</td><td class="n">19.8&nbsp;±&nbsp;9.1</td><td class="n">30.5&nbsp;±&nbsp;15.2</td></tr>
+              <tr><td>+ filter</td><td class="n">17.3&nbsp;±&nbsp;8.1</td><td class="n">27.7&nbsp;±&nbsp;14.6</td></tr>
+              <tr><td>+ movement removal</td><td class="n">14.9&nbsp;±&nbsp;7.0</td><td class="n">21.8&nbsp;±&nbsp;14.5</td></tr>
+              <tr><td>+ tracking (all C++, no model)</td><td class="n">10.3&nbsp;±&nbsp;5.7</td><td class="n">19.4&nbsp;±&nbsp;22.1</td></tr>
+              <tr><td><strong>Fusion model + tracking</strong></td><td class="n"><strong>5.1&nbsp;±&nbsp;2.9</strong></td><td class="n"><strong>6.5&nbsp;±&nbsp;6.0</strong></td></tr>
+            </tbody>
+          </table></div>
+          <p class="small">± is the spread between people. Recordings are from PPG-DaLiA, a public dataset with a chest ECG as the correct answer. Nobody is tested with a model or settings that used their own data.</p>
+          <ul>
+            <li>The model beats the C++ pipeline for all 15 people.</li>
+            <li>It rarely mistakes steps for the heart. When heart rate and step rate are within 10 bpm of each other, its error is 5.7, against 14.2 for the C++ pipeline.</li>
+            <li>Its confidence means something: hiding the least certain 20% of readings lowers the error to 3.6 bpm.</li>
+          </ul>
+
+          <h4>On a real tablet</h4>
+          <figure class="wide">
+            <img src="assets/heart-rate-tablet.png" alt="The app's results screen on a Galaxy Tab A7. Recording replayed 151 minutes. Average error of the readings shown 4.1 bpm, of every reading 5.3 bpm. Readings hidden 36 percent. Light sensor on 72 percent of the time. Work per update 1.6 milliseconds.">
+            <figcaption>The app's own results screen after the 2.5-hour replay in the video. This is the person whose error was in the middle of the 15.</figcaption>
+          </figure>
+          <p>The app runs the C++ code through JNI and the model through LiteRT. It keeps going with the screen off, and it has no internet permission, so it can't send readings anywhere. I replayed the whole recording on the tablet and compared every reading with the laptop. Five of the 4,521 heart rates differ, each by 1 bpm. The 32-bit model gives no differences at all, so those five come from the 8-bit arithmetic.</p>
+          <p>I also tried loading the model only when it was needed, to see if that saved memory. It saved none and used 5 times the processor time, so the app keeps the model loaded.</p>
+
+          <h4>What didn't work</h4>
+          <figure class="wide">
+            <img src="assets/heart-rate-activities.png" alt="Average error by activity. The model's error is 10.0 for table soccer, 9.6 for stairs, 8.4 for cycling, 6.5 for walking and 2.4 for sitting. The C++ pipeline is much worse on the first four and about the same for sitting.">
+            <figcaption>Error by activity. The model helps most when the arm is moving, but table soccer, stairs and cycling are still hard.</figcaption>
+          </figure>
+          <ul>
+            <li>One person stays at 14.6 bpm, far worse than the rest. With 15 people, that matters as much as the average.</li>
+            <li>Resting the light when the wearer is still cuts its use by 29% for 0.9 bpm of extra error. But a plain timer does about as well (32% for 1.0), so using motion to decide adds little here.</li>
+            <li>With the light resting, the app hides 36% of this recording. I had set the limit to hide 20%, with the light always on.</li>
+            <li>It has never run on a live sensor. That is the obvious next step. It is a wellness demo, not a medical device.</li>
+          </ul>
+
+          <h4>See the evidence</h4>
+          <ul>
+            <li><a href="https://github.com/mideyy7/wrist-heart-rate/blob/main/results/04_by_person.csv">Error for each of the 15 people</a> and <a href="https://github.com/mideyy7/wrist-heart-rate/blob/main/results/04_stages.csv">for each stage and activity</a>, as CSV.</li>
+            <li><a href="https://github.com/mideyy7/wrist-heart-rate/blob/main/results/06_device_sm-t505n.csv">Tablet against laptop</a>, and <a href="https://github.com/mideyy7/wrist-heart-rate/blob/main/results/07_footprint_runs_sm-t505n.csv">all 12 speed and memory runs</a> on the tablet.</li>
+            <li><a href="https://github.com/mideyy7/wrist-heart-rate/tree/main/dsp/include/whr">The C++ signal processing</a> and <a href="https://github.com/mideyy7/wrist-heart-rate/tree/main/model/tests">its tests</a>, which check it against separate Python versions.</li>
+            <li><a href="https://github.com/mideyy7/wrist-heart-rate#readme">README</a>, with how it was tested and how to run it.</li>
+          </ul>
+          <p class="small">Data: A. Reiss, I. Indlekofer, P. Schmidt and K. Van Laerhoven, "Deep PPG", Sensors 19(14), 2019, <a href="https://archive.ics.uci.edu/dataset/495/ppg+dalia">PPG-DaLiA</a>, CC BY 4.0.</p>
+        </div>
+      </details>
+    </div>
+    <div class="resume-date">2026</div>
+  </div>
+
   <!-- RETRIEVE -->
   <div class="resume-item" id="retrieve">
     <div class="resume-content">
@@ -793,7 +904,7 @@ fuzz done: 1000 seeds x2 sizes x 2000 steps, 0 failures</code></pre>
   <p class="skills-head">Android and mobile</p>
   <ul class="chips"><li>Jetpack Compose</li><li>ViewModel and StateFlow</li><li>NDK / JNI</li><li>Room</li><li>WorkManager</li><li>ML Kit</li><li>Retrofit and OkHttp</li><li>Firebase</li><li>Google Maps Platform</li><li>Google Play</li></ul>
   <p class="skills-head">ML and performance</p>
-  <ul class="chips"><li>PyTorch</li><li>LiteRT</li><li>ONNX Runtime</li><li>torch.profiler</li><li>Distillation</li><li>int8 quantisation</li><li>Vulkan compute</li><li>Benchmarking</li></ul>
+  <ul class="chips"><li>PyTorch</li><li>LiteRT</li><li>ONNX Runtime</li><li>torch.profiler</li><li>Distillation</li><li>int8 quantisation</li><li>Vulkan compute</li><li>Signal processing</li><li>Benchmarking</li></ul>
   <p class="skills-head">Systems and tools</p>
   <ul class="chips"><li>Linux</li><li>Multithreading and lock-free structures</li><li>TCP and sockets</li><li>Raft consensus</li><li>CMake</li><li>GoogleTest</li><li>ThreadSanitizer</li><li>Docker</li><li>PostgreSQL</li><li>Git</li><li>GitLab CI</li></ul>
 </section>
