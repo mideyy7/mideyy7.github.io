@@ -120,8 +120,8 @@
   figure.phonevid figcaption { max-width: 34rem; }
   /* Phones: keep diagram labels readable; swipe sideways within the diagram instead of shrinking it. */
   @media (max-width: 640px) {
-    .dive figure:has(> svg), .dive figure:has(> img[src$=".svg"]) { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-    .dive figure > svg, .dive figure > img[src$=".svg"] { min-width: 640px; }
+    .dive figure:has(> svg), .dive figure:has(> img[src$=".svg"]), .dive figure.wide { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .dive figure > svg, .dive figure > img[src$=".svg"], .dive figure.wide > img { min-width: 640px; }
   }
   figure { margin: 1rem 0 1.25rem; }
   figure img, figure svg { display: block; max-width: 100%; height: auto; border: 1px solid var(--rule); border-radius: 4px; background: #fff; }
@@ -307,6 +307,112 @@
 <!-- PROJECTS -->
 <section class="resume-section auto" id="projects">
   <h2>Projects</h2>
+
+  <!-- ML COMPILER -->
+  <div class="resume-item" id="mlcompiler">
+    <div class="resume-content">
+      <h3>ML Compiler for Mobile GPUs</h3>
+      <div class="subheading">C++, Vulkan, GLSL, PyTorch</div>
+      <ul>
+        <li>A compiler and runtime I wrote in C++ that turn a PyTorch model into GPU programs for Android. It runs Gemma 3 270M on a Pixel 9's GPU, and all 166 tokens it wrote across 10 prompts were identical to PyTorch's.</li>
+        <li>Made Gemma 7.1× faster on the Pixel 9 (877 ms to 124 ms per pass) by rewriting matrix multiplication and testing 77 settings on the phone itself.</li>
+        <li>Cut the memory for intermediate results by 98.7% (239.7 MB to 3.1 MB) with a planner that reuses memory as soon as it is free.</li>
+        <li>Found that the best settings for the Pixel's Arm GPU and my tablet's Qualcomm GPU are different: borrowing the tablet's makes matrix multiplication 90% slower on the Pixel.</li>
+      </ul>
+      <p class="links"><a href="https://github.com/mideyy7/ml-compiler-mobile-gpu">GitHub</a><a href="https://github.com/mideyy7/ml-compiler-mobile-gpu/blob/main/notebooks/03_benchmarks.ipynb">Benchmark notebook</a></p>
+
+      <details class="deep">
+        <summary>Write-up</summary>
+        <div class="dive">
+
+          <h4>Demo</h4>
+          <figure>
+            <video controls muted playsinline preload="none" poster="assets/ml-compiler-demo-poster.jpg" width="1920" height="960" style="display:block;width:100%;height:auto;border:1px solid var(--rule);border-radius:4px;background:#fff">
+              <source src="assets/ml-compiler-demo.mp4" type="video/mp4">
+            </video>
+            <figcaption>47 seconds. First, Gemma answering a prompt on my Galaxy Tab A7, before and after tuning: 10.0 s per token against 2.8 s. It is replayed from <a href="https://github.com/mideyy7/ml-compiler-mobile-gpu/blob/main/results/demo/sm-t505n.json">the recorded time of every token</a> and sped up, as labelled. Then the Pixel 9 measurements, the memory plan and the tuning results.</figcaption>
+          </figure>
+
+          <h4>The problem</h4>
+          <p>A PyTorch model is a list of maths operations. A phone's GPU can't run that list: it needs small programs called shaders, memory laid out in advance, and instructions for what to run when. A compiler does that translation. Tools such as LiteRT already do it well, but they hide how. I wanted to understand it, so I built one from the model file down to the Vulkan calls, with no ML framework on the phone. I kept it small on purpose: ten operations, two optimisations, and one real model to prove it on.</p>
+
+          <h4>How it works</h4>
+          <figure>
+            <svg viewBox="0 0 760 236" role="img" aria-labelledby="mc-f">
+              <title id="mc-f">A PyTorch model is exported to a graph file and weights. On the laptop the compiler checks the graph, fuses operations, plans memory and writes shaders. On the phone a C++ runtime loads the result and runs it on the GPU, and its answers are compared with PyTorch's.</title>
+              <defs><marker id="mca" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#6C757D"/></marker></defs>
+              <style>.cb{fill:#fff;stroke:#CED4DA;stroke-width:1.5}.ck{stroke:#2F5DA8;stroke-width:2}.ct{font:13px "Open Sans",sans-serif;fill:#343A40}.cm{font:11.5px "Open Sans",sans-serif;fill:#868E96}.cl{stroke:#6C757D;stroke-width:1.5;fill:none}</style>
+              <text class="cm" x="12" y="22">PYTHON</text>
+              <rect class="cb" x="12" y="34" width="120" height="56" rx="5"/><text class="ct" x="72" y="58" text-anchor="middle">PyTorch model</text><text class="cm" x="72" y="76" text-anchor="middle">torch.export</text>
+              <text class="cm" x="166" y="22">LAPTOP: THE COMPILER (C++)</text>
+              <rect class="cb" x="166" y="34" width="126" height="56" rx="5"/><text class="ct" x="229" y="58" text-anchor="middle">Graph</text><text class="cm" x="229" y="76" text-anchor="middle">shapes checked</text>
+              <rect class="cb ck" x="318" y="34" width="126" height="56" rx="5"/><text class="ct" x="381" y="58" text-anchor="middle">Fusion</text><text class="cm" x="381" y="76" text-anchor="middle">604 to 532 steps</text>
+              <rect class="cb ck" x="470" y="34" width="126" height="56" rx="5"/><text class="ct" x="533" y="58" text-anchor="middle">Memory planner</text><text class="cm" x="533" y="76" text-anchor="middle">239.7 to 3.1 MB</text>
+              <rect class="cb ck" x="622" y="34" width="126" height="56" rx="5"/><text class="ct" x="685" y="58" text-anchor="middle">Shader writer</text><text class="cm" x="685" y="76" text-anchor="middle">GLSL to SPIR-V</text>
+              <path class="cl" d="M132 62H164" marker-end="url(#mca)"/><path class="cl" d="M292 62H316" marker-end="url(#mca)"/><path class="cl" d="M444 62H468" marker-end="url(#mca)"/><path class="cl" d="M596 62H620" marker-end="url(#mca)"/>
+              <text class="cm" x="470" y="150">PHONE: THE RUNTIME (C++)</text>
+              <rect class="cb ck" x="470" y="162" width="278" height="56" rx="5"/><text class="ct" x="609" y="186" text-anchor="middle">Load once, run on the GPU with Vulkan</text><text class="cm" x="609" y="204" text-anchor="middle">every step timed with GPU timestamps</text>
+              <path class="cl" d="M685 90V160" marker-end="url(#mca)"/>
+              <rect class="cb" x="166" y="162" width="278" height="56" rx="5"/><text class="ct" x="305" y="186" text-anchor="middle">Compare with PyTorch's answers</text><text class="cm" x="305" y="204" text-anchor="middle">tokens, and all 262,144 scores per prompt</text>
+              <path class="cl" d="M470 190H446" marker-end="url(#mca)"/><path class="cl" d="M72 90V190H164" marker-end="url(#mca)"/>
+            </svg>
+            <figcaption>All the decisions are made on the laptop. The phone only follows a finished plan.</figcaption>
+          </figure>
+
+          <h4>Results on the Pixel 9</h4>
+          <div class="tablewrap"><table>
+            <thead><tr><th>Gemma 3 270M</th><th class="n">Before</th><th class="n">After</th></tr></thead>
+            <tbody>
+              <tr><td>GPU time for one pass over 128 tokens</td><td class="n">877 ms</td><td class="n">124 ms</td></tr>
+              <tr><td>Memory for intermediate results</td><td class="n">239.7 MB</td><td class="n">3.1 MB</td></tr>
+              <tr><td>Separate GPU steps (dispatches)</td><td class="n">604</td><td class="n">532</td></tr>
+              <tr><td>Generated tokens identical to PyTorch</td><td class="n">not run</td><td class="n">166 of 166</td></tr>
+              <tr><td>Scores outside the error limit</td><td class="n">0 of 2,621,440</td><td class="n">0 of 2,621,440</td></tr>
+            </tbody>
+          </table></div>
+          <p class="small">Medians from three rounds of 20 passes, all in one session on a real Pixel 9 (Mali-G715, Android 16) reached through Android Device Streaming. "Before" is my own unoptimised version, not another framework.</p>
+
+          <h4>Where the speed came from</h4>
+          <p>Timing every step showed that matrix multiplication took 96% of the pass. My first version computed one number per GPU thread and read its inputs one at a time. The new one computes a small block per thread and reads four numbers at once, so each value fetched from memory gets used several times.</p>
+          <p>How big should the block be? I timed 77 combinations of block and thread-group size on 13 matrix sizes, on both devices, and checked every answer.</p>
+          <figure class="wide">
+            <img src="assets/ml-compiler-tuning.png" alt="Two heatmaps of matrix multiplication time by block size and thread-group size. The Pixel 9 is fastest with 4 by 4 blocks whatever the group size. The Galaxy Tab A7 is fastest with 4 by 8 blocks in groups of 8 by 4.">
+            <figcaption>Time for all of Gemma's matrix multiplications, as a multiple of each device's best. Darker is faster.</figcaption>
+          </figure>
+          <p>On the Pixel only the block size matters, and 4&nbsp;×&nbsp;4 wins. On the tablet both choices matter, and 4&nbsp;×&nbsp;8 wins. The likely reason is registers, the small, fast storage each thread works in. Arm's data sheet says this GPU runs half as many threads once a shader needs more than 32 registers, and a 4&nbsp;×&nbsp;8 block already needs 32 just for its running totals. That fits the numbers, but I haven't measured register use directly.</p>
+
+          <h4>Fitting the working memory into 3.1 MB</h4>
+          <p>Each step writes a result that later steps read. Giving every result its own memory costs 239.7 MB. But most are needed only briefly, so the planner works out when each one is last used and hands its space to the next. The result matches the most that is ever needed at one moment, so for this order of steps it can't go lower.</p>
+          <figure class="wide">
+            <img src="assets/ml-compiler-memory.png" alt="Memory address against time for every tensor. Without the planner the addresses climb to 240 MB. With it, the same tensors are packed into 3.1 MB.">
+            <figcaption>Each block is one intermediate result: when it is needed, and where it lives. The two charts have different scales.</figcaption>
+          </figure>
+
+          <h4>Two bugs that only a real device showed</h4>
+          <ul>
+            <li><strong>The GPU gave up without telling anyone.</strong> Sent as one long job, Gemma made the tablet's GPU reset, while the driver reported success and returned wrong answers. The runtime now splits the work, and each part leaves a mark in memory when it finishes. A missing mark is an error.</li>
+            <li><strong>Lost results.</strong> Random tests on the tablet found 10 wrong values out of 3,744 for one odd block size. When some threads in a group had nothing to do and stopped early, writes from others in the group went missing. The compiler now writes a safer version of the shader for those cases.</li>
+          </ul>
+
+          <h4>What didn't work</h4>
+          <ul>
+            <li>Fusion, which merges small steps into bigger ones, removed 12% of the steps but changed the speed by less than 1%. Those steps were never where the time went.</li>
+            <li>For very small matrices (64 and 128 square) the simple version is still faster on the Pixel.</li>
+            <li>There is no cache of earlier tokens, so every new token repeats the whole 128-token pass. A cache is the obvious next step for speed.</li>
+          </ul>
+
+          <h4>See the evidence</h4>
+          <ul>
+            <li><a href="https://github.com/mideyy7/ml-compiler-mobile-gpu/blob/main/results/benchmarks/pixel_9/gemma_3_270m_tiled_checks.txt">Pixel 9 output</a>: every generated token and the PyTorch comparison.</li>
+            <li><a href="https://github.com/mideyy7/ml-compiler-mobile-gpu/blob/main/results/benchmarks/pixel_9/gemma_3_270m_tiled_runs.csv">Pixel 9 timings</a> and <a href="https://github.com/mideyy7/ml-compiler-mobile-gpu/blob/main/results/matmul/pixel_9.csv">tuning measurements</a> as CSV.</li>
+            <li><a href="https://github.com/mideyy7/ml-compiler-mobile-gpu/blob/main/notebooks/03_benchmarks.ipynb">Benchmark notebook</a>, which redraws the charts from those files without a phone.</li>
+            <li><a href="https://github.com/mideyy7/ml-compiler-mobile-gpu#readme">README</a>, with all the results, including the ones that didn't improve.</li>
+          </ul>
+        </div>
+      </details>
+    </div>
+    <div class="resume-date">2026</div>
+  </div>
 
   <!-- RETRIEVE -->
   <div class="resume-item" id="retrieve">
